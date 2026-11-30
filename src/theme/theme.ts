@@ -22,7 +22,7 @@ export function getTheme(mode: 'light' | 'dark'): Theme {
         : { primary: '#e7ebf5', secondary: '#94a3b8' },
       divider: isLight ? '#e6e8ef' : '#232a3d',
     },
-    shape: { borderRadius: 12 },
+    shape: { borderRadius: 4 },
     typography: {
       fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
       h4: { fontWeight: 800, letterSpacing: '-0.01em' },
