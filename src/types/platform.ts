@@ -16,6 +16,7 @@ export interface TenantSummary {
   slug: string;
   status: string;
   planCode: string | null;
+  employeeCount: number;
   createdAt: string;
 }
 

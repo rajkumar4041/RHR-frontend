@@ -55,6 +55,7 @@ export function PlatformCompaniesPage() {
                     <TableCell>Company</TableCell>
                     <TableCell>Slug</TableCell>
                     <TableCell>Plan</TableCell>
+                    <TableCell align="right">Employees</TableCell>
                     <TableCell>Status</TableCell>
                     <TableCell>Registered</TableCell>
                     <TableCell align="right">Actions</TableCell>
@@ -66,6 +67,7 @@ export function PlatformCompaniesPage() {
                       <TableCell>{t.companyName}</TableCell>
                       <TableCell>{t.slug}</TableCell>
                       <TableCell>{t.planCode ?? '—'}</TableCell>
+                      <TableCell align="right">{t.employeeCount}</TableCell>
                       <TableCell>
                         <Chip
                           size="small"
