@@ -28,6 +28,7 @@ import {
 import { SalaryStructureDialog } from './SalaryStructureDialog';
 import { GeneratePayslipDialog } from './GeneratePayslipDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { MyPayroll } from './MyPayroll';
 import { useEmployees } from '@/features/employees/employeeApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
 import type { Payslip, PayslipStatus } from '@/types/payroll';
@@ -60,7 +61,13 @@ function monthLabel(month: number): string {
   return MONTHS[month - 1] ?? String(month);
 }
 
+/** Routes employees to their self-salary view; admins/payroll see the management table. */
 export function PayrollPage() {
+  const canManage = useHasAnyRole()('COMPANY_ADMIN', 'PAYROLL_MANAGER', 'FINANCE_MANAGER');
+  return canManage ? <AdminPayroll /> : <MyPayroll />;
+}
+
+function AdminPayroll() {
   const hasAnyRole = useHasAnyRole();
   const canWrite = hasAnyRole('COMPANY_ADMIN', 'PAYROLL_MANAGER', 'FINANCE_MANAGER');
 

@@ -28,7 +28,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Employees', to: '/employees', icon: PeopleIcon },
   { label: 'Attendance', to: '/attendance', icon: AccessTimeIcon },
   { label: 'Leave', to: '/leave', icon: EventNoteIcon },
-  { label: 'Payroll', to: '/payroll', icon: PaymentsIcon, roles: ['COMPANY_ADMIN', 'PAYROLL_MANAGER', 'FINANCE_MANAGER'] },
+  { label: 'Payroll', to: '/payroll', icon: PaymentsIcon },
   { label: 'Recruitment', to: '/recruitment', icon: WorkIcon, roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'RECRUITER'] },
   { label: 'Performance', to: '/performance', icon: TrendingUpIcon },
   { label: 'Expenses', to: '/expense', icon: ReceiptIcon },

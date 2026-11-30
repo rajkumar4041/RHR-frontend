@@ -5,6 +5,7 @@ import type { PageResult } from '@/types/employee';
 import type {
   GeneratePayslipPayload,
   Payslip,
+  PayslipStatus,
   SalaryStructure,
   SalaryStructurePayload,
 } from '@/types/payroll';
@@ -88,5 +89,54 @@ export function useAssignSalaryStructure() {
     mutationFn: async (payload: SalaryStructurePayload) =>
       unwrap(await http.post<ApiResponse<SalaryStructure>>('/payroll/structures', payload)),
     onSuccess: () => qc.invalidateQueries({ queryKey: payrollKeys.all }),
+  });
+}
+
+// --- Employee self-payroll ------------------------------------------------
+export interface SalaryBreakdown {
+  basic: number;
+  hra: number;
+  allowances: number;
+  deductions: number;
+  gross: number;
+  net: number;
+  effectiveFrom: string | null;
+}
+
+export interface MonthNet {
+  month: number;
+  net: number;
+}
+
+export interface SelfPayslip {
+  id: string;
+  month: number;
+  year: number;
+  gross: number;
+  totalDeductions: number;
+  net: number;
+  status: PayslipStatus;
+  generatedAt: string | null;
+}
+
+export interface PayrollSelfSummary {
+  currentStructure: SalaryBreakdown | null;
+  year: number;
+  thisMonthNet: number;
+  lastMonthNet: number;
+  yearToDateNet: number;
+  monthlySeries: MonthNet[];
+  payslips: SelfPayslip[];
+}
+
+export function usePayrollSelf(year?: number) {
+  return useQuery({
+    queryKey: ['payroll', 'me', year ?? 'current'],
+    queryFn: async () =>
+      unwrap(
+        await http.get<ApiResponse<PayrollSelfSummary>>(
+          `/payroll/me${year ? `?year=${year}` : ''}`,
+        ),
+      ),
   });
 }
