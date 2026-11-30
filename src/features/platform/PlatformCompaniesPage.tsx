@@ -16,6 +16,8 @@ import {
   Typography,
 } from '@mui/material';
 import { usePlatformTenants, useSetTenantStatus } from './platformApi';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import type { TenantSummary } from '@/types/platform';
 
 const STATUS_COLOR: Record<string, 'success' | 'warning' | 'error' | 'default'> = {
   ACTIVE: 'success',
@@ -29,6 +31,7 @@ export function PlatformCompaniesPage() {
   const [size, setSize] = useState(20);
   const { data, isLoading } = usePlatformTenants(page, size);
   const setStatus = useSetTenantStatus();
+  const [toSuspend, setToSuspend] = useState<TenantSummary | null>(null);
 
   return (
     <Stack spacing={3}>
@@ -92,7 +95,7 @@ export function PlatformCompaniesPage() {
                             size="small"
                             color="error"
                             disabled={setStatus.isPending}
-                            onClick={() => setStatus.mutate({ id: t.id, action: 'suspend' })}
+                            onClick={() => setToSuspend(t)}
                           >
                             Suspend
                           </Button>
@@ -118,6 +121,19 @@ export function PlatformCompaniesPage() {
           </>
         )}
       </Paper>
+
+      <ConfirmDialog
+        open={Boolean(toSuspend)}
+        title="Suspend company"
+        message={`Suspend ${toSuspend?.companyName}? Their users will lose access until you reactivate them.`}
+        confirmLabel="Suspend"
+        destructive
+        onCancel={() => setToSuspend(null)}
+        onConfirm={async () => {
+          if (toSuspend) await setStatus.mutateAsync({ id: toSuspend.id, action: 'suspend' });
+          setToSuspend(null);
+        }}
+      />
     </Stack>
   );
 }

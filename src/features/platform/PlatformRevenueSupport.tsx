@@ -1,9 +1,7 @@
 import {
   Box,
-  Button,
   Chip,
   CircularProgress,
-  Link,
   Paper,
   Stack,
   Table,
@@ -13,7 +11,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { usePlatformSupport, useRespondSupport, useRevenue } from './platformApi';
+import { useRevenue } from './platformApi';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
@@ -39,14 +37,12 @@ function Metric({ label, value, color }: { label: string; value: string; color: 
   );
 }
 
+/** Revenue overview for the platform Home (support lives in its own tab). */
 export function PlatformRevenueSupport() {
   const { data: rev, isLoading } = useRevenue();
-  const { data: support } = usePlatformSupport();
-  const respond = useRespondSupport();
 
   return (
     <Stack spacing={2.5}>
-      {/* Revenue */}
       <Box>
         <Typography variant="h6" fontWeight={700} mb={1.5}>
           Revenue
@@ -63,7 +59,6 @@ export function PlatformRevenueSupport() {
         )}
       </Box>
 
-      {/* Per-company billing */}
       {rev && (
         <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
           <Typography variant="subtitle1" fontWeight={700} sx={{ p: 2 }}>
@@ -102,80 +97,6 @@ export function PlatformRevenueSupport() {
           </Table>
         </Paper>
       )}
-
-      {/* Support queries */}
-      <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-        <Typography variant="subtitle1" fontWeight={700} sx={{ p: 2 }}>
-          Support requests
-        </Typography>
-        {(support ?? []).length === 0 ? (
-          <Typography variant="body2" color="text.secondary" sx={{ px: 2, pb: 2 }}>
-            No support requests.
-          </Typography>
-        ) : (
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Company</TableCell>
-                <TableCell>Title</TableCell>
-                <TableCell>Document</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell align="right">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {(support ?? []).map((s) => (
-                <TableRow key={s.id} hover>
-                  <TableCell>{s.company}</TableCell>
-                  <TableCell>
-                    <Typography variant="body2" fontWeight={600}>
-                      {s.title}
-                    </Typography>
-                    {s.description && (
-                      <Typography variant="caption" color="text.secondary">
-                        {s.description}
-                      </Typography>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {s.documentUrl ? (
-                      <Link href={s.documentUrl} target="_blank" rel="noopener">
-                        View
-                      </Link>
-                    ) : (
-                      '—'
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Chip size="small" variant="outlined" label={s.status} />
-                  </TableCell>
-                  <TableCell align="right">
-                    {s.status !== 'RESOLVED' && s.status !== 'CLOSED' && (
-                      <Stack direction="row" spacing={1} justifyContent="flex-end">
-                        <Button
-                          size="small"
-                          disabled={respond.isPending}
-                          onClick={() => respond.mutate({ id: s.id, status: 'IN_PROGRESS' })}
-                        >
-                          In progress
-                        </Button>
-                        <Button
-                          size="small"
-                          color="success"
-                          disabled={respond.isPending}
-                          onClick={() => respond.mutate({ id: s.id, status: 'RESOLVED' })}
-                        >
-                          Resolve
-                        </Button>
-                      </Stack>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </Paper>
     </Stack>
   );
 }
