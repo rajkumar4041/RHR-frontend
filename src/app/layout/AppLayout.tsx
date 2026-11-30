@@ -51,6 +51,13 @@ export function AppLayout() {
   // Employees raise queries via the Helpdesk; everyone else uses Help & support.
   const isEmployeeOnly = roles.length > 0 && roles.every((r) => r === 'EMPLOYEE');
   const nav = visibleNav(roles);
+  // Active item = longest matching path, so /platform/companies highlights Companies, not Home.
+  const activeTo = nav
+    .map((n) => n.to)
+    .filter((to) =>
+      to === '/' ? location.pathname === '/' : location.pathname === to || location.pathname.startsWith(to + '/'),
+    )
+    .sort((a, b) => b.length - a.length)[0];
   const initials = user ? `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase() : '?';
   const prettyRole = roles[0]
     ? roles[0].replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
@@ -77,8 +84,7 @@ export function AppLayout() {
       <Divider />
       <List sx={{ px: 1.5, py: 1.5, flex: 1, overflowY: 'auto' }}>
         {nav.map((item) => {
-          const selected =
-            item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
+          const selected = item.to === activeTo;
           const Icon = item.icon;
           return (
             <ListItemButton

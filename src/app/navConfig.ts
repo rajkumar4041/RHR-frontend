@@ -38,6 +38,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Reports', to: '/reports', icon: BarChartIcon, roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'FINANCE_MANAGER', 'DEPARTMENT_MANAGER'] },
   { label: 'Billing', to: '/billing', icon: CreditCardIcon, roles: ['COMPANY_ADMIN', 'FINANCE_MANAGER'] },
   { label: 'Home', to: '/platform', icon: DashboardIcon, platformOnly: true },
+  { label: 'Companies', to: '/platform/companies', icon: PeopleIcon, platformOnly: true },
 ];
 
 /**
