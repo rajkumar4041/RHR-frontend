@@ -16,17 +16,22 @@ import {
   MenuItem,
   Stack,
   Toolbar,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import SecurityIcon from '@mui/icons-material/SecurityOutlined';
+import DarkModeIcon from '@mui/icons-material/DarkModeOutlined';
+import LightModeIcon from '@mui/icons-material/LightModeOutlined';
+import MoreVertIcon from '@mui/icons-material/MoreVertRounded';
 import { useAuthStore } from '@/stores/authStore';
+import { useUiStore } from '@/stores/uiStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { visibleNav } from '@/app/navConfig';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 
-const DRAWER_WIDTH = 248;
+const DRAWER_WIDTH = 256;
 
 export function AppLayout() {
   const navigate = useNavigate();
@@ -34,12 +39,21 @@ export function AppLayout() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const clear = useAuthStore((s) => s.clear);
+  const mode = useUiStore((s) => s.mode);
+  const toggleMode = useUiStore((s) => s.toggleMode);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const roles = user?.roles ?? [];
   const nav = visibleNav(roles);
   const initials = user ? `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase() : '?';
+  const prettyRole = roles[0]
+    ? roles[0].replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
+    : 'User';
+
+  const pageTitle =
+    nav.find((n) => (n.to === '/' ? location.pathname === '/' : location.pathname.startsWith(n.to)))?.label ??
+    (location.pathname.slice(1).replace(/\b\w/g, (c) => c.toUpperCase()) || 'Home');
 
   const handleLogout = () => {
     clear();
@@ -48,14 +62,15 @@ export function AppLayout() {
   };
 
   const drawerContent = (
-    <Box>
+    <Stack sx={{ height: '100%' }}>
       <Toolbar sx={{ px: 3 }}>
-        <Typography variant="h5" color="primary.dark" fontWeight={800}>
+        <Typography variant="h5" fontWeight={800} color="primary.main">
           RHR
+          <Box component="span" sx={{ color: 'text.secondary', fontWeight: 600 }}> HRMS</Box>
         </Typography>
       </Toolbar>
       <Divider />
-      <List sx={{ px: 1.5, py: 1 }}>
+      <List sx={{ px: 1.5, py: 1.5, flex: 1, overflowY: 'auto' }}>
         {nav.map((item) => {
           const selected =
             item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
@@ -67,18 +82,34 @@ export function AppLayout() {
               to={item.to}
               selected={selected}
               onClick={() => setMobileOpen(false)}
-              sx={{ borderRadius: 2, mb: 0.5 }}
+              sx={{ mb: 0.5 }}
             >
-              <ListItemIcon sx={{ minWidth: 40 }}>
+              <ListItemIcon sx={{ minWidth: 38 }}>
                 <Icon fontSize="small" />
               </ListItemIcon>
-              <ListItemText primary={item.label} />
+              <ListItemText primary={item.label} primaryTypographyProps={{ fontWeight: 600, variant: 'body2' }} />
               {item.upcoming && <Chip label="soon" size="small" variant="outlined" />}
             </ListItemButton>
           );
         })}
       </List>
-    </Box>
+      <Divider />
+      {/* User card at the bottom of the sidebar */}
+      <Stack direction="row" alignItems="center" spacing={1.5} sx={{ p: 1.5 }}>
+        <Avatar sx={{ bgcolor: 'primary.main', width: 38, height: 38, fontSize: 14 }}>{initials}</Avatar>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography variant="body2" fontWeight={700} noWrap>
+            {user?.firstName} {user?.lastName}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" noWrap>
+            {prettyRole}
+          </Typography>
+        </Box>
+        <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)}>
+          <MoreVertIcon fontSize="small" />
+        </IconButton>
+      </Stack>
+    </Stack>
   );
 
   return (
@@ -88,70 +119,70 @@ export function AppLayout() {
         color="inherit"
         elevation={0}
         sx={{
-          zIndex: (t) => t.zIndex.drawer + 1,
+          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          ml: { md: `${DRAWER_WIDTH}px` },
           borderBottom: '1px solid',
           borderColor: 'divider',
+          bgcolor: 'background.default',
         }}
       >
         <Toolbar>
-          <IconButton
-            edge="start"
-            onClick={() => setMobileOpen((o) => !o)}
-            sx={{ mr: 2, display: { md: 'none' } }}
-          >
+          <IconButton edge="start" onClick={() => setMobileOpen((o) => !o)} sx={{ mr: 1, display: { md: 'none' } }}>
             <MenuIcon />
           </IconButton>
-          <Box sx={{ flexGrow: 1 }} />
+          <Typography variant="h6" fontWeight={700} sx={{ flexGrow: 1 }}>
+            {pageTitle}
+          </Typography>
+          <Tooltip title={mode === 'light' ? 'Dark mode' : 'Light mode'}>
+            <IconButton onClick={toggleMode}>
+              {mode === 'light' ? <DarkModeIcon fontSize="small" /> : <LightModeIcon fontSize="small" />}
+            </IconButton>
+          </Tooltip>
           <NotificationBell />
-          <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} size="small">
-            <Avatar sx={{ bgcolor: 'primary.main', width: 36, height: 36, fontSize: 14 }}>
-              {initials}
-            </Avatar>
+          <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} size="small" sx={{ ml: 0.5 }}>
+            <Avatar sx={{ bgcolor: 'primary.main', width: 34, height: 34, fontSize: 13 }}>{initials}</Avatar>
           </IconButton>
-          <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
-            <Box sx={{ px: 2, py: 1.25, minWidth: 220 }}>
-              <Typography variant="subtitle2">
-                {user?.firstName} {user?.lastName}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {user?.email}
-              </Typography>
-              <Stack direction="row" spacing={0.5} mt={1} flexWrap="wrap" useFlexGap>
-                {roles.length > 0 ? (
-                  roles.map((r) => (
-                    <Chip
-                      key={r}
-                      label={r.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
-                      size="small"
-                      color="primary"
-                      variant="outlined"
-                    />
-                  ))
-                ) : (
-                  <Chip label="No role" size="small" variant="outlined" />
-                )}
-              </Stack>
-            </Box>
-            <Divider />
-            <MenuItem
-              component={RouterLink}
-              to="/security"
-              onClick={() => setAnchorEl(null)}
-            >
-              <ListItemIcon>
-                <SecurityIcon fontSize="small" />
-              </ListItemIcon>
-              Security
-            </MenuItem>
-            <MenuItem onClick={handleLogout}>
-              <ListItemIcon>
-                <LogoutIcon fontSize="small" />
-              </ListItemIcon>
-              Sign out
-            </MenuItem>
-          </Menu>
         </Toolbar>
       </AppBar>
+
+      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
+        <Box sx={{ px: 2, py: 1.25, minWidth: 220 }}>
+          <Typography variant="subtitle2">
+            {user?.firstName} {user?.lastName}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {user?.email}
+          </Typography>
+          <Stack direction="row" spacing={0.5} mt={1} flexWrap="wrap" useFlexGap>
+            {roles.length > 0 ? (
+              roles.map((r) => (
+                <Chip
+                  key={r}
+                  label={r.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
+                  size="small"
+                  color="primary"
+                  variant="outlined"
+                />
+              ))
+            ) : (
+              <Chip label="No role" size="small" variant="outlined" />
+            )}
+          </Stack>
+        </Box>
+        <Divider />
+        <MenuItem component={RouterLink} to="/security" onClick={() => setAnchorEl(null)}>
+          <ListItemIcon>
+            <SecurityIcon fontSize="small" />
+          </ListItemIcon>
+          Security
+        </MenuItem>
+        <MenuItem onClick={handleLogout}>
+          <ListItemIcon>
+            <LogoutIcon fontSize="small" />
+          </ListItemIcon>
+          Sign out
+        </MenuItem>
+      </Menu>
 
       <Box component="nav" sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}>
         <Drawer
@@ -176,6 +207,7 @@ export function AppLayout() {
               boxSizing: 'border-box',
               borderRight: '1px solid',
               borderColor: 'divider',
+              bgcolor: 'background.paper',
             },
           }}
         >
@@ -185,7 +217,7 @@ export function AppLayout() {
 
       <Box component="main" sx={{ flexGrow: 1, width: { md: `calc(100% - ${DRAWER_WIDTH}px)` } }}>
         <Toolbar />
-        <Box sx={{ p: { xs: 2, md: 4 } }}>
+        <Box sx={{ p: { xs: 2, md: 3.5 } }}>
           <Outlet />
         </Box>
       </Box>

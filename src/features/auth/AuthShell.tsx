@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
-import { Box, Stack, Typography } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircleOutlineRounded';
+import { Box, Paper, Stack, Typography } from '@mui/material';
+import BoltIcon from '@mui/icons-material/BoltOutlined';
+import ShieldIcon from '@mui/icons-material/VerifiedUserOutlined';
+import DevicesIcon from '@mui/icons-material/DevicesOutlined';
+import TrendingUpIcon from '@mui/icons-material/TrendingUpOutlined';
 
 interface AuthShellProps {
   title: string;
@@ -8,110 +11,99 @@ interface AuthShellProps {
   children: ReactNode;
 }
 
-const HIGHLIGHTS = [
-  'Attendance, leave, payroll & more in one place',
-  'Secure multi-company access with granular roles',
-  'Employee self-service, from any device',
+const FEATURES = [
+  {
+    icon: BoltIcon,
+    title: 'All-in-one HR',
+    desc: 'Attendance, leave, payroll, recruitment and more — one connected platform.',
+  },
+  {
+    icon: ShieldIcon,
+    title: 'Secure by design',
+    desc: 'Multi-company isolation, granular roles and two-factor authentication.',
+  },
+  {
+    icon: DevicesIcon,
+    title: 'Employee self-service',
+    desc: 'Punch in, apply for leave and view payslips from any device.',
+  },
+  {
+    icon: TrendingUpIcon,
+    title: 'Built to scale',
+    desc: 'From a handful of people to thousands, without changing tools.',
+  },
 ];
 
-/**
- * Split sign-in layout: a branded panel on the left (hidden on small screens)
- * and the form on the right.
- */
+/** Sign-in-side layout: feature highlights on the left, a form card on the right. */
 export function AuthShell({ title, subtitle, children }: AuthShellProps) {
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex' }}>
-      {/* Left — brand panel */}
-      <Box
-        sx={{
-          flex: 1.1,
-          display: { xs: 'none', md: 'flex' },
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          p: 6,
-          color: '#fff',
-          position: 'relative',
-          overflow: 'hidden',
-          background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4f46e5 100%)',
-        }}
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        p: { xs: 2, md: 4 },
+        background:
+          'radial-gradient(ellipse at 50% 0%, hsl(220,35%,97%), hsl(220,20%,92%))',
+      }}
+    >
+      <Stack
+        direction={{ xs: 'column', md: 'row' }}
+        spacing={{ xs: 4, md: 8 }}
+        alignItems="center"
+        sx={{ width: '100%', maxWidth: 1100 }}
       >
-        <Box
+        {/* Left — brand + features */}
+        <Box sx={{ flex: 1, display: { xs: 'none', md: 'block' } }}>
+          <Typography variant="h5" fontWeight={800} color="primary.main" mb={5}>
+            RHR
+            <Box component="span" sx={{ color: 'text.secondary', fontWeight: 600 }}> HRMS</Box>
+          </Typography>
+          <Stack spacing={3.5}>
+            {FEATURES.map((f) => {
+              const Icon = f.icon;
+              return (
+                <Stack key={f.title} direction="row" spacing={2}>
+                  <Icon sx={{ color: 'text.secondary', mt: 0.25 }} />
+                  <Box>
+                    <Typography variant="subtitle1" fontWeight={700}>
+                      {f.title}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 360 }}>
+                      {f.desc}
+                    </Typography>
+                  </Box>
+                </Stack>
+              );
+            })}
+          </Stack>
+        </Box>
+
+        {/* Right — form card */}
+        <Paper
+          elevation={0}
           sx={{
-            position: 'absolute',
-            top: -80,
-            right: -60,
-            width: 300,
-            height: 300,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(255,255,255,0.14), transparent 70%)',
+            width: '100%',
+            maxWidth: 450,
+            p: { xs: 3, sm: 4.5 },
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: 'divider',
+            boxShadow: '0 8px 30px rgba(15, 23, 42, 0.08)',
           }}
-        />
-        <Typography variant="h5" fontWeight={800} letterSpacing="-0.01em">
-          RHR
-          <Box component="span" sx={{ opacity: 0.7, fontWeight: 500 }}>
-            {' '}
-            HRMS
-          </Box>
-        </Typography>
-
-        <Box sx={{ position: 'relative' }}>
-          <Typography variant="h3" fontWeight={800} sx={{ letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-            Everything your people team needs.
+        >
+          <Typography variant="h5" fontWeight={800} sx={{ fontSize: 30, mb: subtitle ? 0.5 : 2.5 }}>
+            {title}
           </Typography>
-          <Typography variant="body1" sx={{ opacity: 0.85, mt: 2, maxWidth: 420 }}>
-            One platform for attendance, leave, payroll, recruitment and more —
-            built for growing companies.
-          </Typography>
-          <Stack spacing={1.5} mt={4}>
-            {HIGHLIGHTS.map((h) => (
-              <Stack key={h} direction="row" spacing={1.25} alignItems="center">
-                <CheckCircleIcon sx={{ fontSize: 20, opacity: 0.9 }} />
-                <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                  {h}
-                </Typography>
-              </Stack>
-            ))}
-          </Stack>
-        </Box>
-
-        <Typography variant="caption" sx={{ opacity: 0.6 }}>
-          © {new Date().getFullYear()} RHR HRMS
-        </Typography>
-      </Box>
-
-      {/* Right — form */}
-      <Box
-        sx={{
-          flex: 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          p: { xs: 3, sm: 6 },
-          bgcolor: 'background.default',
-        }}
-      >
-        <Box sx={{ width: '100%', maxWidth: 400 }}>
-          <Typography
-            variant="h5"
-            fontWeight={800}
-            color="primary.dark"
-            sx={{ display: { md: 'none' }, mb: 2 }}
-          >
-            RHR HRMS
-          </Typography>
-          <Stack spacing={0.5} mb={3}>
-            <Typography variant="h4" fontWeight={800} letterSpacing="-0.01em">
-              {title}
+          {subtitle && (
+            <Typography variant="body2" color="text.secondary" mb={2.5}>
+              {subtitle}
             </Typography>
-            {subtitle && (
-              <Typography variant="body2" color="text.secondary">
-                {subtitle}
-              </Typography>
-            )}
-          </Stack>
+          )}
           {children}
-        </Box>
-      </Box>
+        </Paper>
+      </Stack>
     </Box>
   );
 }
