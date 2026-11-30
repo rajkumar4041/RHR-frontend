@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   Box,
   Button,
-  Chip,
   CircularProgress,
   IconButton,
   Paper,
@@ -10,18 +9,38 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeftRounded';
+import ChevronRightIcon from '@mui/icons-material/ChevronRightRounded';
 import AddIcon from '@mui/icons-material/Add';
 import { useCalendarEvents, type CalendarEvent } from './calendarApi';
 import { AddHolidayDialog } from './AddHolidayDialog';
 import { useHasAnyRole } from '@/features/auth/useRoles';
+import { useAttendance } from '@/features/attendance/attendanceApi';
+import type { AttendanceStatus } from '@/types/attendance';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const pad = (n: number) => String(n).padStart(2, '0');
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 
-export function DashboardCalendar() {
+const ATTENDANCE_DOT: Record<AttendanceStatus, string> = {
+  PRESENT: '#16a34a',
+  ABSENT: '#e11d48',
+  HALF_DAY: '#d97706',
+  ON_LEAVE: '#a855f7',
+};
+
+function LegendDot({ color, label }: { color: string; label: string }) {
+  return (
+    <Stack direction="row" spacing={0.75} alignItems="center">
+      <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: color }} />
+      <Typography variant="caption" color="text.secondary">
+        {label}
+      </Typography>
+    </Stack>
+  );
+}
+
+export function DashboardCalendar({ employeeId }: { employeeId?: string | null } = {}) {
   const canManage = useHasAnyRole()('COMPANY_ADMIN', 'HR_MANAGER');
   const now = new Date();
   const [cursor, setCursor] = useState({ year: now.getFullYear(), month: now.getMonth() });
@@ -35,6 +54,21 @@ export function DashboardCalendar() {
   const todayStr = iso(now.getFullYear(), now.getMonth(), now.getDate());
 
   const { data: events, isLoading } = useCalendarEvents(from, to);
+  const { data: attendance } = useAttendance({
+    page: 0,
+    size: 40,
+    employeeId: employeeId ?? undefined,
+    from,
+    to,
+  });
+
+  const attendanceByDate = useMemo(() => {
+    const map = new Map<string, AttendanceStatus>();
+    if (employeeId) {
+      for (const r of attendance?.content ?? []) map.set(r.workDate, r.status);
+    }
+    return map;
+  }, [attendance, employeeId]);
 
   const cells = useMemo(() => {
     const list: (number | null)[] = [];
@@ -53,74 +87,116 @@ export function DashboardCalendar() {
     const m = month + delta;
     setCursor({ year: year + Math.floor(m / 12), month: ((m % 12) + 12) % 12 });
   };
+  const goToday = () => setCursor({ year: now.getFullYear(), month: now.getMonth() });
 
   return (
-    <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', p: 2.5 }}>
+    <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, p: 2.5 }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2}>
-        <Stack direction="row" alignItems="center" spacing={1}>
-          <Typography variant="h6">Calendar</Typography>
-          <IconButton size="small" onClick={() => shift(-1)}>
-            <ChevronLeftIcon fontSize="small" />
-          </IconButton>
-          <Typography variant="subtitle1" sx={{ minWidth: 150, textAlign: 'center' }}>
+        <Box>
+          <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.1 }}>
             {monthLabel}
           </Typography>
-          <IconButton size="small" onClick={() => shift(1)}>
+          <Typography variant="caption" color="text.secondary">
+            Attendance, leaves & holidays
+          </Typography>
+        </Box>
+        <Stack direction="row" alignItems="center" spacing={0.5}>
+          {canManage && (
+            <Button size="small" startIcon={<AddIcon />} onClick={() => setAddOpen(true)} sx={{ mr: 0.5 }}>
+              Holiday
+            </Button>
+          )}
+          <Button size="small" variant="text" onClick={goToday} sx={{ minWidth: 0, px: 1 }}>
+            Today
+          </Button>
+          <IconButton
+            size="small"
+            onClick={() => shift(-1)}
+            sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}
+          >
+            <ChevronLeftIcon fontSize="small" />
+          </IconButton>
+          <IconButton
+            size="small"
+            onClick={() => shift(1)}
+            sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}
+          >
             <ChevronRightIcon fontSize="small" />
           </IconButton>
         </Stack>
-        {canManage && (
-          <Button size="small" startIcon={<AddIcon />} onClick={() => setAddOpen(true)}>
-            Add holiday
-          </Button>
-        )}
       </Stack>
 
       {isLoading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', p: 5 }}>
           <CircularProgress size={28} />
         </Box>
       ) : (
         <>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 0.5, mb: 0.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 0.75, mb: 1 }}>
             {WEEKDAYS.map((w) => (
               <Typography key={w} variant="caption" color="text.secondary" align="center" fontWeight={600}>
                 {w}
               </Typography>
             ))}
           </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 0.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 0.75 }}>
             {cells.map((d, i) => {
-              if (d === null) return <Box key={`b${i}`} sx={{ minHeight: 76 }} />;
+              if (d === null) return <Box key={`b${i}`} sx={{ minHeight: 80 }} />;
               const dateStr = iso(year, month, d);
               const dayEvents = eventsOn(dateStr);
               const isToday = dateStr === todayStr;
+              const col = (i % 7);
+              const isWeekend = col >= 5;
+              const att = attendanceByDate.get(dateStr);
               return (
                 <Box
                   key={dateStr}
                   sx={{
-                    minHeight: 76,
-                    border: '1px solid',
-                    borderColor: isToday ? 'primary.main' : 'divider',
-                    borderRadius: 1.5,
-                    p: 0.5,
-                    bgcolor: isToday ? 'action.hover' : 'transparent',
+                    minHeight: 80,
+                    borderRadius: 2,
+                    p: 0.75,
+                    bgcolor: isToday ? 'rgba(79,70,229,0.06)' : isWeekend ? 'rgba(100,116,139,0.04)' : 'transparent',
+                    outline: isToday ? '1.5px solid' : '1px solid',
+                    outlineColor: isToday ? 'primary.main' : 'divider',
+                    outlineOffset: '-1px',
+                    transition: 'background-color 120ms',
+                    '&:hover': { bgcolor: 'action.hover' },
                   }}
                 >
-                  <Typography variant="caption" fontWeight={isToday ? 700 : 500}>
-                    {d}
-                  </Typography>
-                  <Stack spacing={0.25} mt={0.25}>
+                  <Stack direction="row" alignItems="center" justifyContent="space-between">
+                    <Box
+                      sx={{
+                        width: 22,
+                        height: 22,
+                        display: 'grid',
+                        placeItems: 'center',
+                        borderRadius: '50%',
+                        fontSize: 12,
+                        fontWeight: isToday ? 700 : 500,
+                        color: isToday ? '#fff' : 'text.primary',
+                        bgcolor: isToday ? 'primary.main' : 'transparent',
+                      }}
+                    >
+                      {d}
+                    </Box>
+                    {att && (
+                      <Tooltip title={att.replace('_', ' ')}>
+                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: ATTENDANCE_DOT[att] }} />
+                      </Tooltip>
+                    )}
+                  </Stack>
+                  <Stack spacing={0.4} mt={0.5}>
                     {dayEvents.slice(0, 2).map((e, idx) => (
                       <Tooltip key={idx} title={`${e.title}${e.detail ? ` (${e.detail})` : ''}`}>
                         <Box
                           sx={{
                             fontSize: 10,
-                            lineHeight: 1.3,
-                            px: 0.5,
-                            borderRadius: 0.5,
-                            color: '#fff',
-                            bgcolor: e.color ?? '#64748b',
+                            fontWeight: 600,
+                            lineHeight: 1.4,
+                            px: 0.6,
+                            borderRadius: 1,
+                            color: e.color ?? '#475569',
+                            bgcolor: `${e.color ?? '#64748b'}1f`,
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -131,7 +207,7 @@ export function DashboardCalendar() {
                       </Tooltip>
                     ))}
                     {dayEvents.length > 2 && (
-                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: 10 }}>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: 10, pl: 0.3 }}>
                         +{dayEvents.length - 2} more
                       </Typography>
                     )}
@@ -140,10 +216,11 @@ export function DashboardCalendar() {
               );
             })}
           </Box>
-          <Stack direction="row" spacing={2} mt={2}>
-            <Chip size="small" label="Holiday" sx={{ bgcolor: '#16a34a', color: '#fff' }} />
-            <Chip size="small" label="Approved leave" sx={{ bgcolor: '#4f46e5', color: '#fff' }} />
-            <Chip size="small" label="Pending leave" sx={{ bgcolor: '#d97706', color: '#fff' }} />
+          <Stack direction="row" spacing={2} mt={2} flexWrap="wrap" useFlexGap>
+            <LegendDot color="#16a34a" label="Holiday / Present" />
+            <LegendDot color="#4f46e5" label="Approved leave" />
+            <LegendDot color="#d97706" label="Pending leave" />
+            {employeeId && <LegendDot color="#e11d48" label="Absent" />}
           </Stack>
         </>
       )}

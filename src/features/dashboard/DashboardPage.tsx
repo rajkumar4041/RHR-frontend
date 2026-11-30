@@ -1,9 +1,14 @@
+import { useState } from 'react';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import EventNoteIcon from '@mui/icons-material/EventNoteOutlined';
 import AccessTimeIcon from '@mui/icons-material/AccessTimeOutlined';
+import EditCalendarIcon from '@mui/icons-material/EditCalendarOutlined';
+import HomeWorkIcon from '@mui/icons-material/HomeWorkOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
 import { useNavigate } from 'react-router-dom';
 import { DashboardCalendar } from '@/features/calendar/DashboardCalendar';
+import { RegularizeDialog } from '@/features/attendance/RegularizeDialog';
+import { WfhDialog } from '@/features/attendance/WfhDialog';
 import { useHome } from './dashboardApi';
 import { WelcomeHero } from './widgets/WelcomeHero';
 import { PunchCard } from './widgets/PunchCard';
@@ -13,18 +18,28 @@ import { LeaveBalanceWidget } from './widgets/LeaveBalanceWidget';
 import { QuickLinksWidget } from './widgets/QuickLinksWidget';
 import { WidgetCard } from './widgets/WidgetCard';
 
-function AttendanceActions() {
+function AttendanceActions({ employeeId }: { employeeId?: string | null }) {
   const navigate = useNavigate();
+  const [regularizeOpen, setRegularizeOpen] = useState(false);
+  const [wfhOpen, setWfhOpen] = useState(false);
   return (
     <WidgetCard title="Attendance & leave" dense>
       <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
         <Button variant="outlined" startIcon={<EventNoteIcon />} onClick={() => navigate('/leave')}>
           Apply leave
         </Button>
+        <Button variant="outlined" startIcon={<EditCalendarIcon />} onClick={() => setRegularizeOpen(true)}>
+          Regularize
+        </Button>
+        <Button variant="outlined" startIcon={<HomeWorkIcon />} onClick={() => setWfhOpen(true)}>
+          Work from home
+        </Button>
         <Button variant="outlined" startIcon={<AccessTimeIcon />} onClick={() => navigate('/attendance')}>
           View attendance
         </Button>
       </Stack>
+      <RegularizeDialog open={regularizeOpen} employeeId={employeeId} onClose={() => setRegularizeOpen(false)} />
+      <WfhDialog open={wfhOpen} employeeId={employeeId} onClose={() => setWfhOpen(false)} />
     </WidgetCard>
   );
 }
@@ -57,8 +72,8 @@ export function DashboardPage() {
       >
         <Stack spacing={2.5}>
           <PunchCard home={home} />
-          <DashboardCalendar />
-          <AttendanceActions />
+          <DashboardCalendar employeeId={home?.employeeId} />
+          <AttendanceActions employeeId={home?.employeeId} />
         </Stack>
 
         <Stack spacing={2.5}>

@@ -24,7 +24,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', to: '/', icon: DashboardIcon },
+  { label: 'Home', to: '/', icon: DashboardIcon },
   { label: 'Employees', to: '/employees', icon: PeopleIcon },
   { label: 'Attendance', to: '/attendance', icon: AccessTimeIcon },
   { label: 'Leave', to: '/leave', icon: EventNoteIcon },

@@ -22,6 +22,7 @@ import LoginIcon from '@mui/icons-material/LoginOutlined';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import { useAttendance } from './attendanceApi';
 import { CheckDialog } from './CheckDialog';
+import { AttendanceRequests } from './AttendanceRequests';
 import { useEmployees } from '@/features/employees/employeeApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
 import type { AttendanceStatus } from '@/types/attendance';
@@ -182,6 +183,8 @@ export function AttendancePage() {
           </>
         )}
       </Paper>
+
+      <AttendanceRequests />
 
       {canWrite && dialogMode && (
         <CheckDialog open mode={dialogMode} onClose={() => setDialogMode(null)} />
