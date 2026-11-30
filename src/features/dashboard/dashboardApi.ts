@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { http, unwrap } from '@/lib/axios';
+import { useAuthStore } from '@/stores/authStore';
 import type { ApiResponse } from '@/types/api';
 
 export interface PunchState {
@@ -62,9 +63,11 @@ export const dashboardKeys = {
 };
 
 export function useHome() {
+  const isPlatformAdmin = useAuthStore((s) => s.user?.platformAdmin ?? false);
   return useQuery({
     queryKey: dashboardKeys.home,
     queryFn: async () => unwrap(await http.get<ApiResponse<HomeData>>('/dashboard/home')),
+    enabled: !isPlatformAdmin,
   });
 }
 

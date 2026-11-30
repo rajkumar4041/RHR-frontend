@@ -18,6 +18,7 @@ import {
   Typography,
 } from '@mui/material';
 import { usePlatformMetrics, usePlatformTenants, useSetTenantStatus } from './platformApi';
+import { PlatformRevenueSupport } from './PlatformRevenueSupport';
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -158,6 +159,8 @@ export function PlatformDashboardPage() {
           </>
         )}
       </Paper>
+
+      <PlatformRevenueSupport />
     </Stack>
   );
 }

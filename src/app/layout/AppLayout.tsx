@@ -25,6 +25,8 @@ import SecurityIcon from '@mui/icons-material/SecurityOutlined';
 import DarkModeIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeIcon from '@mui/icons-material/LightModeOutlined';
 import MoreVertIcon from '@mui/icons-material/MoreVertRounded';
+import HelpIcon from '@mui/icons-material/HelpOutlineRounded';
+import { SupportDialog } from '@/features/support/SupportDialog';
 import { useAuthStore } from '@/stores/authStore';
 import { useUiStore } from '@/stores/uiStore';
 import { useQueryClient } from '@tanstack/react-query';
@@ -43,8 +45,11 @@ export function AppLayout() {
   const toggleMode = useUiStore((s) => s.toggleMode);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [supportOpen, setSupportOpen] = useState(false);
 
   const roles = user?.roles ?? [];
+  // Employees raise queries via the Helpdesk; everyone else uses Help & support.
+  const isEmployeeOnly = roles.length > 0 && roles.every((r) => r === 'EMPLOYEE');
   const nav = visibleNav(roles);
   const initials = user ? `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase() : '?';
   const prettyRole = roles[0]
@@ -170,6 +175,18 @@ export function AppLayout() {
           </Stack>
         </Box>
         <Divider />
+        <MenuItem
+          onClick={() => {
+            setAnchorEl(null);
+            if (isEmployeeOnly) navigate('/helpdesk');
+            else setSupportOpen(true);
+          }}
+        >
+          <ListItemIcon>
+            <HelpIcon fontSize="small" />
+          </ListItemIcon>
+          Help &amp; support
+        </MenuItem>
         <MenuItem component={RouterLink} to="/security" onClick={() => setAnchorEl(null)}>
           <ListItemIcon>
             <SecurityIcon fontSize="small" />
@@ -183,6 +200,8 @@ export function AppLayout() {
           Sign out
         </MenuItem>
       </Menu>
+
+      <SupportDialog open={supportOpen} onClose={() => setSupportOpen(false)} />
 
       <Box component="nav" sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}>
         <Drawer

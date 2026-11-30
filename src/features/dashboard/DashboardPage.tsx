@@ -5,7 +5,8 @@ import AccessTimeIcon from '@mui/icons-material/AccessTimeOutlined';
 import EditCalendarIcon from '@mui/icons-material/EditCalendarOutlined';
 import HomeWorkIcon from '@mui/icons-material/HomeWorkOutlined';
 import CampaignIcon from '@mui/icons-material/CampaignOutlined';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/stores/authStore';
 import { DashboardCalendar } from '@/features/calendar/DashboardCalendar';
 import { RegularizeDialog } from '@/features/attendance/RegularizeDialog';
 import { WfhDialog } from '@/features/attendance/WfhDialog';
@@ -57,7 +58,13 @@ function Announcements() {
 }
 
 export function DashboardPage() {
+  const isPlatformAdmin = useAuthStore((s) => s.user?.platformAdmin ?? false);
   const { data: home } = useHome();
+
+  // The platform owner has no company context — send them to the platform console.
+  if (isPlatformAdmin) {
+    return <Navigate to="/platform" replace />;
+  }
 
   return (
     <Stack spacing={2.5}>

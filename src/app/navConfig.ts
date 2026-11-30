@@ -19,6 +19,8 @@ export interface NavItem {
   icon: SvgIconComponent;
   /** If set, only shown when the user has at least one of these roles. */
   roles?: string[];
+  /** Platform-owner item — shown only to the SUPER_ADMIN; hidden from company users. */
+  platformOnly?: boolean;
   /** Module not yet implemented — routes to a "coming soon" placeholder. */
   upcoming?: boolean;
 }
@@ -36,9 +38,18 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Helpdesk', to: '/helpdesk', icon: SupportIcon },
   { label: 'Reports', to: '/reports', icon: BarChartIcon, roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'FINANCE_MANAGER', 'DEPARTMENT_MANAGER'] },
   { label: 'Billing', to: '/billing', icon: CreditCardIcon, roles: ['COMPANY_ADMIN', 'FINANCE_MANAGER'] },
-  { label: 'Platform', to: '/platform', icon: ShieldIcon, roles: ['SUPER_ADMIN'] },
+  { label: 'Platform', to: '/platform', icon: ShieldIcon, platformOnly: true },
 ];
 
+/**
+ * The platform owner (SUPER_ADMIN) manages the SaaS, not a single company — they
+ * see only platform items. Company users never see platform items.
+ */
 export function visibleNav(roles: string[]): NavItem[] {
-  return NAV_ITEMS.filter((item) => !item.roles || item.roles.some((r) => roles.includes(r)));
+  const isPlatform = roles.includes('SUPER_ADMIN');
+  return NAV_ITEMS.filter((item) => {
+    if (item.platformOnly) return isPlatform;
+    if (isPlatform) return false;
+    return !item.roles || item.roles.some((r) => roles.includes(r));
+  });
 }

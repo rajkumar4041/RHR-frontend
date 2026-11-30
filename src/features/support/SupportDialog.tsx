@@ -1,0 +1,94 @@
+import { useState } from 'react';
+import {
+  Alert,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
+import { useRaiseSupport } from './supportApi';
+import { errorMessage } from '@/lib/axios';
+
+/** Help & support — raise a query to the platform provider (title, description, optional document). */
+export function SupportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const raise = useRaiseSupport();
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [documentUrl, setDocumentUrl] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  const close = () => {
+    setTitle('');
+    setDescription('');
+    setDocumentUrl('');
+    setError(null);
+    setDone(false);
+    onClose();
+  };
+
+  const submit = async () => {
+    setError(null);
+    try {
+      await raise.mutateAsync({
+        title: title.trim(),
+        description: description.trim() || undefined,
+        documentUrl: documentUrl.trim() || undefined,
+      });
+      setDone(true);
+    } catch (err) {
+      setError(errorMessage(err, 'Could not send your request'));
+    }
+  };
+
+  return (
+    <Dialog open={open} onClose={close} maxWidth="sm" fullWidth>
+      <DialogTitle>Help &amp; support</DialogTitle>
+      <DialogContent>
+        {done ? (
+          <Alert severity="success" sx={{ mt: 1 }}>
+            Thanks — your request has been sent. We'll get back to you.
+          </Alert>
+        ) : (
+          <Stack spacing={2.5} sx={{ mt: 1 }}>
+            {error && <Alert severity="error">{error}</Alert>}
+            <Typography variant="body2" color="text.secondary">
+              Tell us what you need help with. Our team will follow up.
+            </Typography>
+            <TextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} fullWidth autoFocus />
+            <TextField
+              label="Description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              multiline
+              minRows={4}
+              fullWidth
+            />
+            <TextField
+              label="Document link (optional)"
+              value={documentUrl}
+              onChange={(e) => setDocumentUrl(e.target.value)}
+              placeholder="https://… a screenshot or doc"
+              helperText="Attach a link to a document or screenshot if it helps"
+              fullWidth
+            />
+          </Stack>
+        )}
+      </DialogContent>
+      <DialogActions sx={{ px: 3, pb: 2 }}>
+        <Button onClick={close} color="inherit">
+          {done ? 'Close' : 'Cancel'}
+        </Button>
+        {!done && (
+          <Button onClick={submit} variant="contained" disabled={!title.trim() || raise.isPending}>
+            {raise.isPending ? 'Sending…' : 'Send request'}
+          </Button>
+        )}
+      </DialogActions>
+    </Dialog>
+  );
+}

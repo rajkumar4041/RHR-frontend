@@ -62,3 +62,64 @@ export function useUpsertPlan() {
     onSuccess: () => qc.invalidateQueries({ queryKey: platformKeys.plans }),
   });
 }
+
+// --- Revenue + support ----------------------------------------------------
+export interface CompanyBilling {
+  tenantId: string;
+  company: string;
+  slug: string;
+  planCode: string | null;
+  subscriptionStatus: string;
+  latestInvoiceStatus: string;
+  lastPaidAt: string | null;
+  outstanding: number;
+}
+
+export interface Revenue {
+  totalCollected: number;
+  outstanding: number;
+  mrr: number;
+  arr: number;
+  paidCompanies: number;
+  unpaidCompanies: number;
+  companies: CompanyBilling[];
+}
+
+export interface PlatformSupportItem {
+  id: string;
+  company: string;
+  companySlug: string | null;
+  title: string;
+  description: string | null;
+  documentUrl: string | null;
+  status: string;
+  response: string | null;
+  createdAt: string;
+}
+
+export function useRevenue() {
+  return useQuery({
+    queryKey: ['platform', 'revenue'],
+    queryFn: async () => unwrap(await http.get<ApiResponse<Revenue>>('/platform/revenue')),
+  });
+}
+
+export function usePlatformSupport() {
+  return useQuery({
+    queryKey: ['platform', 'support'],
+    queryFn: async () => {
+      const r = await http.get<ApiResponse<{ content: PlatformSupportItem[] }>>('/platform/support?size=50');
+      return unwrap(r).content;
+    },
+  });
+}
+
+export function useRespondSupport() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      await http.post(`/platform/support/${id}/respond`, { status });
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['platform', 'support'] }),
+  });
+}
