@@ -153,18 +153,16 @@ export function DashboardCalendar({ employeeId }: { employeeId?: string | null }
                   key={dateStr}
                   sx={{
                     minHeight: 82,
-                    borderRadius: 2.5,
                     p: 0.75,
-                    bgcolor: isToday ? 'rgba(79,70,229,0.07)' : 'transparent',
-                    transition: 'background-color 120ms',
-                    '&:hover': { bgcolor: isToday ? 'rgba(79,70,229,0.1)' : 'action.hover' },
+                    '&:hover .day-num': isToday ? {} : { bgcolor: 'action.hover' },
                   }}
                 >
                   <Stack direction="row" alignItems="center" justifyContent="space-between">
                     <Box
+                      className="day-num"
                       sx={{
-                        width: 22,
-                        height: 22,
+                        width: 24,
+                        height: 24,
                         display: 'grid',
                         placeItems: 'center',
                         borderRadius: '50%',
@@ -172,6 +170,7 @@ export function DashboardCalendar({ employeeId }: { employeeId?: string | null }
                         fontWeight: isToday ? 700 : 500,
                         color: isToday ? '#fff' : isWeekend ? 'text.disabled' : 'text.primary',
                         bgcolor: isToday ? 'primary.main' : 'transparent',
+                        transition: 'background-color 120ms',
                       }}
                     >
                       {d}
