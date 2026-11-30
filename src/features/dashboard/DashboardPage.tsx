@@ -1,70 +1,77 @@
-import { Box, Card, CardContent, Stack, Typography } from '@mui/material';
-import { useAuthStore } from '@/stores/authStore';
+import { Box, Button, Stack, Typography } from '@mui/material';
+import EventNoteIcon from '@mui/icons-material/EventNoteOutlined';
+import AccessTimeIcon from '@mui/icons-material/AccessTimeOutlined';
+import CampaignIcon from '@mui/icons-material/CampaignOutlined';
+import { useNavigate } from 'react-router-dom';
 import { DashboardCalendar } from '@/features/calendar/DashboardCalendar';
+import { useHome } from './dashboardApi';
+import { WelcomeHero } from './widgets/WelcomeHero';
+import { PunchCard } from './widgets/PunchCard';
+import { PeopleWidget } from './widgets/PeopleWidget';
+import { NewJoinersWidget } from './widgets/NewJoinersWidget';
+import { LeaveBalanceWidget } from './widgets/LeaveBalanceWidget';
+import { QuickLinksWidget } from './widgets/QuickLinksWidget';
+import { WidgetCard } from './widgets/WidgetCard';
 
-interface StatCardProps {
-  label: string;
-  value: string;
-  hint: string;
+function AttendanceActions() {
+  const navigate = useNavigate();
+  return (
+    <WidgetCard title="Attendance & leave" dense>
+      <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+        <Button variant="outlined" startIcon={<EventNoteIcon />} onClick={() => navigate('/leave')}>
+          Apply leave
+        </Button>
+        <Button variant="outlined" startIcon={<AccessTimeIcon />} onClick={() => navigate('/attendance')}>
+          View attendance
+        </Button>
+      </Stack>
+    </WidgetCard>
+  );
 }
 
-function StatCard({ label, value, hint }: StatCardProps) {
+function Announcements() {
   return (
-    <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-      <CardContent>
-        <Typography variant="overline" color="text.secondary">
-          {label}
-        </Typography>
-        <Typography variant="h4" sx={{ my: 0.5 }}>
-          {value}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {hint}
-        </Typography>
-      </CardContent>
-    </Card>
+    <WidgetCard title="Announcements">
+      <Stack alignItems="center" spacing={1} sx={{ py: 3, color: 'text.secondary' }}>
+        <CampaignIcon fontSize="large" />
+        <Typography variant="body2">No announcements right now.</Typography>
+      </Stack>
+    </WidgetCard>
   );
 }
 
 export function DashboardPage() {
-  const user = useAuthStore((s) => s.user);
+  const { data: home } = useHome();
 
   return (
-    <Stack spacing={3}>
-      <Box>
-        <Typography variant="h4">Welcome, {user?.firstName}</Typography>
-        <Typography color="text.secondary">
-          Here's an overview of your workspace. Modules are being rolled out phase by phase.
-        </Typography>
-      </Box>
+    <Stack spacing={2.5}>
+      <WelcomeHero home={home} />
+
       <Box
         sx={{
           display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', lg: '1.1fr 1fr 1fr' },
           gap: 2.5,
-          gridTemplateColumns: {
-            xs: '1fr',
-            sm: 'repeat(2, 1fr)',
-            md: 'repeat(4, 1fr)',
-          },
+          alignItems: 'start',
         }}
       >
-        <StatCard label="Employees" value="—" hint="Employee module — coming soon" />
-        <StatCard label="Present today" value="—" hint="Attendance module — coming soon" />
-        <StatCard label="On leave" value="—" hint="Leave module — coming soon" />
-        <StatCard label="Plan" value="Trial" hint="14-day free trial active" />
-      </Box>
-      <DashboardCalendar />
+        <Stack spacing={2.5}>
+          <PunchCard home={home} />
+          <DashboardCalendar />
+          <AttendanceActions />
+        </Stack>
 
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            Your roles
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {user?.roles.join(', ') || 'None'}
-          </Typography>
-        </CardContent>
-      </Card>
+        <Stack spacing={2.5}>
+          <LeaveBalanceWidget home={home} />
+          <NewJoinersWidget home={home} />
+          <Announcements />
+        </Stack>
+
+        <Stack spacing={2.5}>
+          <PeopleWidget home={home} />
+          <QuickLinksWidget />
+        </Stack>
+      </Box>
     </Stack>
   );
 }
