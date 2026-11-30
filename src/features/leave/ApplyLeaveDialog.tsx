@@ -19,6 +19,9 @@ import { errorMessage } from '@/lib/axios';
 interface Props {
   open: boolean;
   onClose: () => void;
+  defaultEmployeeId?: string | null;
+  defaultStartDate?: string;
+  defaultEndDate?: string;
 }
 
 const schema = Yup.object({
@@ -34,14 +37,27 @@ const schema = Yup.object({
   reason: Yup.string().max(500),
 });
 
-export function ApplyLeaveDialog({ open, onClose }: Props) {
+export function ApplyLeaveDialog({
+  open,
+  onClose,
+  defaultEmployeeId,
+  defaultStartDate,
+  defaultEndDate,
+}: Props) {
   const apply = useApplyLeave();
   const { data: types } = useLeaveTypes();
   const { data: employees } = useEmployees({ page: 0, size: 100 });
   const [serverError, setServerError] = useState<string | null>(null);
 
   const formik = useFormik({
-    initialValues: { employeeId: '', leaveTypeId: '', startDate: '', endDate: '', reason: '' },
+    enableReinitialize: true,
+    initialValues: {
+      employeeId: defaultEmployeeId ?? '',
+      leaveTypeId: '',
+      startDate: defaultStartDate ?? '',
+      endDate: defaultEndDate ?? defaultStartDate ?? '',
+      reason: '',
+    },
     validationSchema: schema,
     onSubmit: async (values) => {
       setServerError(null);

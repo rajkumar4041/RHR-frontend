@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Button,
@@ -16,17 +16,26 @@ import { errorMessage } from '@/lib/axios';
 export function WfhDialog({
   open,
   employeeId,
+  defaultDate,
   onClose,
 }: {
   open: boolean;
   employeeId?: string | null;
+  defaultDate?: string;
   onClose: () => void;
 }) {
   const apply = useApplyWfh();
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState(defaultDate ?? '');
+  const [endDate, setEndDate] = useState(defaultDate ?? '');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open && defaultDate) {
+      setStartDate(defaultDate);
+      setEndDate(defaultDate);
+    }
+  }, [open, defaultDate]);
 
   const submit = async () => {
     setError(null);

@@ -108,13 +108,28 @@ export function AppLayout() {
             </Avatar>
           </IconButton>
           <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
-            <Box sx={{ px: 2, py: 1 }}>
+            <Box sx={{ px: 2, py: 1.25, minWidth: 220 }}>
               <Typography variant="subtitle2">
                 {user?.firstName} {user?.lastName}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 {user?.email}
               </Typography>
+              <Stack direction="row" spacing={0.5} mt={1} flexWrap="wrap" useFlexGap>
+                {roles.length > 0 ? (
+                  roles.map((r) => (
+                    <Chip
+                      key={r}
+                      label={r.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
+                      size="small"
+                      color="primary"
+                      variant="outlined"
+                    />
+                  ))
+                ) : (
+                  <Chip label="No role" size="small" variant="outlined" />
+                )}
+              </Stack>
             </Box>
             <Divider />
             <MenuItem

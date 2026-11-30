@@ -4,6 +4,10 @@ import {
   Button,
   CircularProgress,
   IconButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
   Paper,
   Stack,
   Tooltip,
@@ -12,10 +16,16 @@ import {
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightIcon from '@mui/icons-material/ChevronRightRounded';
 import AddIcon from '@mui/icons-material/Add';
+import EventNoteIcon from '@mui/icons-material/EventNoteOutlined';
+import EditCalendarIcon from '@mui/icons-material/EditCalendarOutlined';
+import HomeWorkIcon from '@mui/icons-material/HomeWorkOutlined';
 import { useCalendarEvents, type CalendarEvent } from './calendarApi';
 import { AddHolidayDialog } from './AddHolidayDialog';
 import { useHasAnyRole } from '@/features/auth/useRoles';
 import { useAttendance } from '@/features/attendance/attendanceApi';
+import { RegularizeDialog } from '@/features/attendance/RegularizeDialog';
+import { WfhDialog } from '@/features/attendance/WfhDialog';
+import { ApplyLeaveDialog } from '@/features/leave/ApplyLeaveDialog';
 import type { AttendanceStatus } from '@/types/attendance';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -45,6 +55,19 @@ export function DashboardCalendar({ employeeId }: { employeeId?: string | null }
   const now = new Date();
   const [cursor, setCursor] = useState({ year: now.getFullYear(), month: now.getMonth() });
   const [addOpen, setAddOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const [regOpen, setRegOpen] = useState(false);
+  const [wfhOpen, setWfhOpen] = useState(false);
+  const actionsEnabled = Boolean(employeeId);
+
+  const openDayMenu = (e: React.MouseEvent<HTMLElement>, dateStr: string) => {
+    if (!actionsEnabled) return;
+    setSelectedDate(dateStr);
+    setMenuAnchor(e.currentTarget);
+  };
+  const closeMenu = () => setMenuAnchor(null);
 
   const { year, month } = cursor;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -151,10 +174,14 @@ export function DashboardCalendar({ employeeId }: { employeeId?: string | null }
               return (
                 <Box
                   key={dateStr}
+                  onClick={(e) => openDayMenu(e, dateStr)}
                   sx={{
                     minHeight: 82,
                     p: 0.75,
-                    '&:hover .day-num': isToday ? {} : { bgcolor: 'action.hover' },
+                    borderRadius: 2.5,
+                    cursor: actionsEnabled ? 'pointer' : 'default',
+                    transition: 'background-color 120ms',
+                    '&:hover': actionsEnabled ? { bgcolor: 'action.hover' } : {},
                   }}
                 >
                   <Stack direction="row" alignItems="center" justifyContent="space-between">
@@ -220,6 +247,52 @@ export function DashboardCalendar({ employeeId }: { employeeId?: string | null }
           </Stack>
         </>
       )}
+
+      <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenu}>
+        <Box sx={{ px: 2, py: 0.5 }}>
+          <Typography variant="caption" color="text.secondary">
+            {selectedDate}
+          </Typography>
+        </Box>
+        <MenuItem onClick={() => { closeMenu(); setLeaveOpen(true); }}>
+          <ListItemIcon>
+            <EventNoteIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Apply leave</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => { closeMenu(); setRegOpen(true); }}>
+          <ListItemIcon>
+            <EditCalendarIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Regularize</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => { closeMenu(); setWfhOpen(true); }}>
+          <ListItemIcon>
+            <HomeWorkIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Work from home</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      <ApplyLeaveDialog
+        open={leaveOpen}
+        defaultEmployeeId={employeeId}
+        defaultStartDate={selectedDate ?? undefined}
+        defaultEndDate={selectedDate ?? undefined}
+        onClose={() => setLeaveOpen(false)}
+      />
+      <RegularizeDialog
+        open={regOpen}
+        employeeId={employeeId}
+        defaultDate={selectedDate ?? undefined}
+        onClose={() => setRegOpen(false)}
+      />
+      <WfhDialog
+        open={wfhOpen}
+        employeeId={employeeId}
+        defaultDate={selectedDate ?? undefined}
+        onClose={() => setWfhOpen(false)}
+      />
 
       <AddHolidayDialog open={addOpen} defaultDate={todayStr} onClose={() => setAddOpen(false)} />
     </Paper>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Button,
@@ -16,18 +16,24 @@ import { errorMessage } from '@/lib/axios';
 export function RegularizeDialog({
   open,
   employeeId,
+  defaultDate,
   onClose,
 }: {
   open: boolean;
   employeeId?: string | null;
+  defaultDate?: string;
   onClose: () => void;
 }) {
   const apply = useApplyRegularization();
-  const [workDate, setWorkDate] = useState('');
+  const [workDate, setWorkDate] = useState(defaultDate ?? '');
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open && defaultDate) setWorkDate(defaultDate);
+  }, [open, defaultDate]);
 
   const toIso = (date: string, time: string) => (date && time ? new Date(`${date}T${time}`).toISOString() : undefined);
 
