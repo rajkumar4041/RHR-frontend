@@ -123,3 +123,26 @@ export function useRespondSupport() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['platform', 'support'] }),
   });
 }
+
+// --- Company trends -------------------------------------------------------
+export interface MonthCount {
+  label: string;
+  count: number;
+}
+
+export interface CompanyTrends {
+  onboardedByMonth: MonthCount[];
+  active: number;
+  trial: number;
+  suspended: number;
+  cancelled: number;
+  onboardedThisMonth: number;
+  deboarded: number;
+}
+
+export function useCompanyTrends() {
+  return useQuery({
+    queryKey: ['platform', 'company-trends'],
+    queryFn: async () => unwrap(await http.get<ApiResponse<CompanyTrends>>('/platform/company-trends')),
+  });
+}

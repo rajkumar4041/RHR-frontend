@@ -9,7 +9,6 @@ import ReceiptIcon from '@mui/icons-material/ReceiptLongOutlined';
 import DevicesIcon from '@mui/icons-material/DevicesOutlined';
 import SupportIcon from '@mui/icons-material/SupportAgentOutlined';
 import CreditCardIcon from '@mui/icons-material/CreditCardOutlined';
-import ShieldIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import BarChartIcon from '@mui/icons-material/BarChartOutlined';
 import type { SvgIconComponent } from '@mui/icons-material';
 
@@ -38,7 +37,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Helpdesk', to: '/helpdesk', icon: SupportIcon },
   { label: 'Reports', to: '/reports', icon: BarChartIcon, roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'FINANCE_MANAGER', 'DEPARTMENT_MANAGER'] },
   { label: 'Billing', to: '/billing', icon: CreditCardIcon, roles: ['COMPANY_ADMIN', 'FINANCE_MANAGER'] },
-  { label: 'Platform', to: '/platform', icon: ShieldIcon, platformOnly: true },
+  { label: 'Home', to: '/platform', icon: DashboardIcon, platformOnly: true },
 ];
 
 /**

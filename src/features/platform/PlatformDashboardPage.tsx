@@ -19,6 +19,7 @@ import {
 } from '@mui/material';
 import { usePlatformMetrics, usePlatformTenants, useSetTenantStatus } from './platformApi';
 import { PlatformRevenueSupport } from './PlatformRevenueSupport';
+import { CompanyTrends } from './CompanyTrends';
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -78,6 +79,8 @@ export function PlatformDashboardPage() {
           <Stat label="ARR" value={money(metrics.arr)} />
         </Box>
       )}
+
+      <CompanyTrends />
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Typography variant="h6" sx={{ p: 2 }}>

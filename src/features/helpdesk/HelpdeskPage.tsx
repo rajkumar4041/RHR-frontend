@@ -29,6 +29,7 @@ import {
   type TicketStatus,
 } from '@/types/helpdesk';
 import { useHasAnyRole } from '@/features/auth/useRoles';
+import { MySupportRequests } from '@/features/support/MySupportRequests';
 
 const PRIORITY_COLOR: Record<TicketPriority, 'default' | 'info' | 'warning' | 'error'> = {
   LOW: 'default',
@@ -185,6 +186,8 @@ export function HelpdeskPage() {
           </>
         )}
       </Paper>
+
+      <MySupportRequests />
 
       <TicketFormDialog open={formOpen} onClose={() => setFormOpen(false)} />
     </Stack>
