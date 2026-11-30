@@ -19,7 +19,11 @@ export interface Employee {
   designationId: string | null;
   reportingManagerId: string | null;
   dateOfJoining: string | null;
+  dateOfBirth?: string | null;
+  tenureYears?: number | null;
   employmentStatus: EmploymentStatus;
+  grossSalary?: number | null;
+  netSalary?: number | null;
   createdAt: string;
 }
 

@@ -13,6 +13,7 @@ import {
   TextField,
 } from '@mui/material';
 import { useCreateTicket } from './helpdeskApi';
+import { useUsers } from '@/features/users/usersApi';
 import { TICKET_PRIORITIES, type TicketPayload } from '@/types/helpdesk';
 import { errorMessage } from '@/lib/axios';
 
@@ -30,6 +31,7 @@ const schema = Yup.object({
 
 export function TicketFormDialog({ open, onClose }: Props) {
   const create = useCreateTicket();
+  const { data: users } = useUsers();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const formik = useFormik({
@@ -39,6 +41,7 @@ export function TicketFormDialog({ open, onClose }: Props) {
       description: '',
       category: '',
       priority: 'MEDIUM' as TicketPayload['priority'],
+      assignedToUserId: '',
     },
     validationSchema: schema,
     onSubmit: async (values, helpers) => {
@@ -48,6 +51,7 @@ export function TicketFormDialog({ open, onClose }: Props) {
         description: values.description.trim() || null,
         category: values.category.trim() || null,
         priority: values.priority,
+        assignedToUserId: values.assignedToUserId || null,
       };
       try {
         await create.mutateAsync(payload);
@@ -93,6 +97,14 @@ export function TicketFormDialog({ open, onClose }: Props) {
                 ))}
               </TextField>
             </Stack>
+            <TextField select label="Assign to (optional)" {...text('assignedToUserId')}>
+              <MenuItem value="">Unassigned</MenuItem>
+              {(users ?? []).map((u) => (
+                <MenuItem key={u.id} value={u.id}>
+                  {u.name} — {u.roles.join(', ') || 'User'}
+                </MenuItem>
+              ))}
+            </TextField>
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>

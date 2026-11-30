@@ -20,6 +20,7 @@ export interface TicketPayload {
   description?: string | null;
   category?: string | null;
   priority: TicketPriority;
+  assignedToUserId?: string | null;
 }
 
 export interface AssignPayload {

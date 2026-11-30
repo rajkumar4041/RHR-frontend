@@ -25,14 +25,16 @@ interface ListParams {
   page: number;
   size: number;
   status?: string;
+  minYears?: number;
 }
 
-export function useEmployees({ page, size, status }: ListParams) {
+export function useEmployees({ page, size, status, minYears }: ListParams) {
   return useQuery({
-    queryKey: employeeKeys.list(page, size, status),
+    queryKey: [...employeeKeys.list(page, size, status), minYears ?? 0],
     queryFn: async () => {
       const params = new URLSearchParams({ page: String(page), size: String(size) });
       if (status) params.set('status', status);
+      if (minYears) params.set('minYears', String(minYears));
       return unwrap(
         await http.get<ApiResponse<PageResult<Employee>>>(`/employees?${params.toString()}`),
       );

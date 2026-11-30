@@ -16,6 +16,7 @@ import { PeopleWidget } from './widgets/PeopleWidget';
 import { NewJoinersWidget } from './widgets/NewJoinersWidget';
 import { LeaveBalanceWidget } from './widgets/LeaveBalanceWidget';
 import { QuickLinksWidget } from './widgets/QuickLinksWidget';
+import { AdminStats } from './widgets/AdminStats';
 import { WidgetCard } from './widgets/WidgetCard';
 
 function AttendanceActions({ employeeId }: { employeeId?: string | null }) {
@@ -61,6 +62,8 @@ export function DashboardPage() {
   return (
     <Stack spacing={2.5}>
       <WelcomeHero home={home} />
+
+      <AdminStats />
 
       <Box
         sx={{

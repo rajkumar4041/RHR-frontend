@@ -40,14 +40,39 @@ export interface HomeData {
   leaveBalances: HomeBalance[];
 }
 
+export interface StatCount {
+  label: string;
+  value: number;
+}
+
+export interface AdminStats {
+  totalEmployees: number;
+  joinedToday: number;
+  joinedThisMonth: number;
+  onLeaveToday: number;
+  presentToday: number;
+  pendingLeaveApprovals: number;
+  byDepartment: StatCount[];
+  attendanceToday: StatCount[];
+}
+
 export const dashboardKeys = {
   home: ['dashboard', 'home'] as const,
+  adminStats: ['dashboard', 'admin-stats'] as const,
 };
 
 export function useHome() {
   return useQuery({
     queryKey: dashboardKeys.home,
     queryFn: async () => unwrap(await http.get<ApiResponse<HomeData>>('/dashboard/home')),
+  });
+}
+
+export function useAdminStats(enabled: boolean) {
+  return useQuery({
+    queryKey: dashboardKeys.adminStats,
+    queryFn: async () => unwrap(await http.get<ApiResponse<AdminStats>>('/dashboard/admin-stats')),
+    enabled,
   });
 }
 

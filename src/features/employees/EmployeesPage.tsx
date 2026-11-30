@@ -44,11 +44,18 @@ export function EmployeesPage() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [status, setStatus] = useState<string>('');
+  const [minYears, setMinYears] = useState<string>('');
   const [editing, setEditing] = useState<Employee | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [toDelete, setToDelete] = useState<Employee | null>(null);
 
-  const { data, isLoading, isError, refetch } = useEmployees({ page, size, status: status || undefined });
+  const { data, isLoading, isError, refetch } = useEmployees({
+    page,
+    size,
+    status: status || undefined,
+    minYears: minYears ? Number(minYears) : undefined,
+  });
+  const showSalary = (data?.content ?? []).some((e) => e.grossSalary != null);
   const deleteEmployee = useDeleteEmployee();
 
   const openCreate = () => {
@@ -94,6 +101,24 @@ export function EmployeesPage() {
               </MenuItem>
             ))}
           </TextField>
+          <TextField
+            select
+            size="small"
+            label="Experience"
+            value={minYears}
+            onChange={(e) => {
+              setMinYears(e.target.value);
+              setPage(0);
+            }}
+            sx={{ minWidth: 180 }}
+          >
+            <MenuItem value="">Any experience</MenuItem>
+            {[1, 2, 3, 5, 10].map((y) => (
+              <MenuItem key={y} value={String(y)}>
+                {y}+ years
+              </MenuItem>
+            ))}
+          </TextField>
         </Stack>
 
         {isLoading ? (
@@ -122,6 +147,8 @@ export function EmployeesPage() {
                     <TableCell>Code</TableCell>
                     <TableCell>Name</TableCell>
                     <TableCell>Email</TableCell>
+                    <TableCell align="right">Experience</TableCell>
+                    {showSalary && <TableCell align="right">Salary (gross)</TableCell>}
                     <TableCell>Status</TableCell>
                     {canWrite && <TableCell align="right">Actions</TableCell>}
                   </TableRow>
@@ -134,6 +161,14 @@ export function EmployeesPage() {
                         {e.firstName} {e.lastName}
                       </TableCell>
                       <TableCell>{e.email}</TableCell>
+                      <TableCell align="right">
+                        {e.tenureYears != null ? `${e.tenureYears} yr${e.tenureYears === 1 ? '' : 's'}` : '—'}
+                      </TableCell>
+                      {showSalary && (
+                        <TableCell align="right">
+                          {e.grossSalary != null ? `₹${e.grossSalary.toLocaleString('en-IN')}` : '—'}
+                        </TableCell>
+                      )}
                       <TableCell>
                         <Chip
                           size="small"
