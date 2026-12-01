@@ -20,21 +20,25 @@ interface AuthShellProps {
 const FEATURES = [
   {
     icon: BoltIcon,
+    color: 'primary.main',
     title: 'All-in-one HR',
     desc: 'Attendance, leave, payroll, recruitment and more — one connected platform.',
   },
   {
     icon: ShieldIcon,
+    color: 'success.main',
     title: 'Secure by design',
     desc: 'Multi-company isolation, granular roles and two-factor authentication.',
   },
   {
     icon: DevicesIcon,
+    color: 'secondary.main',
     title: 'Employee self-service',
     desc: 'Punch in, apply for leave and view payslips from any device.',
   },
   {
     icon: TrendingUpIcon,
+    color: 'warning.main',
     title: 'Built to scale',
     desc: 'From a handful of people to thousands, without changing tools.',
   },
@@ -78,7 +82,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
               backgroundImage: `url("${brandingImageUrl(slug, 'login-bg')}")`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
-              filter: 'blur(2px)',
+              filter: 'blur(1px)',
               transform: 'scale(1.06)',
             }}
           />
@@ -106,12 +110,15 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
               const Icon = f.icon;
               return (
                 <Stack key={f.title} direction="row" spacing={2}>
-                  <Icon sx={{ color: 'text.secondary', mt: 0.25 }} />
+                  <Icon sx={{ color: f.color, mt: 0.25 }} />
                   <Box>
                     <Typography variant="subtitle1" fontWeight={700}>
                       {f.title}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 360 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ maxWidth: 360, color: '#000', textShadow: '0 0 8px rgba(255,255,255,0.75)' }}
+                    >
                       {f.desc}
                     </Typography>
                   </Box>
