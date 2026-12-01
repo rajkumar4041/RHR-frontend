@@ -4,6 +4,10 @@ import {
   Button,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
   IconButton,
   MenuItem,
@@ -45,6 +49,57 @@ const STATUS_COLOR: Record<ReferralStatus, 'default' | 'info' | 'primary' | 'suc
   HIRED: 'success',
 };
 
+const hasDetails = (p: ReferralPosition) =>
+  Boolean(p.description || p.mustHaveSkills || p.goodToKnow || p.roundsOfInterview || p.preferredCandidate);
+
+/** Read-only view of a position's full description sections. */
+function PositionDetailsDialog({
+  position,
+  onClose,
+}: {
+  position: ReferralPosition | null;
+  onClose: () => void;
+}) {
+  const sections: { label: string; value: string | null }[] = [
+    { label: 'Overview', value: position?.description ?? null },
+    { label: 'Must have the following skills', value: position?.mustHaveSkills ?? null },
+    { label: 'Good to know', value: position?.goodToKnow ?? null },
+    { label: 'Rounds of interview', value: position?.roundsOfInterview ?? null },
+    { label: 'Preferred candidate / plus points', value: position?.preferredCandidate ?? null },
+  ];
+  return (
+    <Dialog open={Boolean(position)} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>
+        {position?.title}
+        {position?.departmentName && (
+          <Typography variant="body2" color="text.secondary">
+            {position.departmentName}
+          </Typography>
+        )}
+      </DialogTitle>
+      <DialogContent dividers>
+        <Stack spacing={2}>
+          {sections
+            .filter((s) => s.value)
+            .map((s) => (
+              <Box key={s.label}>
+                <Typography variant="subtitle2" fontWeight={700}>
+                  {s.label}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'pre-line' }}>
+                  {s.value}
+                </Typography>
+              </Box>
+            ))}
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Close</Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
 /**
  * The standalone Refer page for employees without recruitment access.
  * Hiring roles (admin / HR / recruiter) use the tabs inside Recruitment instead.
@@ -70,6 +125,7 @@ export function ReferTab() {
   const download = useDownloadReferralResume();
   const [referPosition, setReferPosition] = useState<ReferralPosition | null>(null);
   const [editReferral, setEditReferral] = useState<Referral | null>(null);
+  const [detailsPosition, setDetailsPosition] = useState<ReferralPosition | null>(null);
   const onRefer = (p: ReferralPosition) => setReferPosition(p);
 
   return (
@@ -84,6 +140,7 @@ export function ReferTab() {
         referral={editReferral}
         onClose={() => setEditReferral(null)}
       />
+      <PositionDetailsDialog position={detailsPosition} onClose={() => setDetailsPosition(null)} />
       <Box>
         <Typography variant="h6" sx={{ mb: 1.5 }}>
           Active positions
@@ -124,15 +181,21 @@ export function ReferTab() {
                     {p.referralCount} referral{p.referralCount === 1 ? '' : 's'} so far
                   </Typography>
                   <Box sx={{ flexGrow: 1 }} />
-                  <Button
-                    size="small"
-                    variant="contained"
-                    startIcon={<GroupAddIcon />}
-                    onClick={() => onRefer(p)}
-                    sx={{ alignSelf: 'flex-start', mt: 1 }}
-                  >
-                    Refer someone
-                  </Button>
+                  <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+                    <Button
+                      size="small"
+                      variant="contained"
+                      startIcon={<GroupAddIcon />}
+                      onClick={() => onRefer(p)}
+                    >
+                      Refer someone
+                    </Button>
+                    {hasDetails(p) && (
+                      <Button size="small" onClick={() => setDetailsPosition(p)}>
+                        Details
+                      </Button>
+                    )}
+                  </Stack>
                 </Paper>
               </Grid>
             ))}

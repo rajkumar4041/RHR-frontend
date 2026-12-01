@@ -17,6 +17,10 @@ export interface JobPosting {
   departmentId: string | null;
   departmentName: string | null;
   description: string | null;
+  mustHaveSkills: string | null;
+  goodToKnow: string | null;
+  roundsOfInterview: string | null;
+  preferredCandidate: string | null;
   openings: number;
   status: JobStatus;
 }
@@ -25,6 +29,10 @@ export interface JobPostingPayload {
   title: string;
   departmentId?: string | null;
   description?: string | null;
+  mustHaveSkills?: string | null;
+  goodToKnow?: string | null;
+  roundsOfInterview?: string | null;
+  preferredCandidate?: string | null;
   openings: number;
 }
 
@@ -41,6 +49,11 @@ export interface ReferralPosition {
   jobPostingId: string;
   title: string;
   departmentName: string | null;
+  description: string | null;
+  mustHaveSkills: string | null;
+  goodToKnow: string | null;
+  roundsOfInterview: string | null;
+  preferredCandidate: string | null;
   openings: number;
   referralCount: number;
 }

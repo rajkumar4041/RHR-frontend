@@ -93,6 +93,23 @@ export interface DocumentWithEmployee {
   createdAt: string;
 }
 
+/** Admin/HR: upload a document for any employee from the company Documents view. */
+export function useAdminUploadDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ employeeId, category, file }: { employeeId: string; category: string; file: File }) => {
+      const form = new FormData();
+      form.append('category', category);
+      form.append('file', file);
+      return unwrap(await http.post<ApiResponse<EmployeeDocument>>(`/employees/${employeeId}/documents`, form));
+    },
+    onSuccess: (_data, { employeeId }) => {
+      qc.invalidateQueries({ queryKey: ['documents'] });
+      qc.invalidateQueries({ queryKey: [...employeeKeys.all, employeeId, 'documents'] });
+    },
+  });
+}
+
 /** Admin/HR: every document in the company, optionally filtered to one employee. */
 export function useAllDocuments(employeeId?: string, enabled = true) {
   return useQuery({

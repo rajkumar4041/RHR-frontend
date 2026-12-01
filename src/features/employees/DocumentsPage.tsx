@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   Box,
+  Button,
   Chip,
   CircularProgress,
   IconButton,
@@ -17,13 +19,16 @@ import {
   Typography,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/DownloadOutlined';
+import UploadIcon from '@mui/icons-material/UploadFileOutlined';
 import {
   useAllDocuments,
   useMyDocuments,
   useDownloadDocument,
+  useAdminUploadDocument,
   useEmployees,
 } from './employeeApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
+import { errorMessage } from '@/lib/axios';
 
 const CATEGORY_LABELS: Record<string, string> = {
   AADHAAR: 'Aadhaar',
@@ -34,6 +39,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   CONTRACT: 'Contract',
   OTHER: 'Other',
 };
+const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ value, label }));
 const labelFor = (v: string) => CATEGORY_LABELS[v] ?? v;
 const sizeKb = (n: number | null) => (n == null ? '' : `${Math.max(1, Math.round(n / 1024))} KB`);
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString();
@@ -48,6 +54,26 @@ export function DocumentsPage() {
 
   const [employeeId, setEmployeeId] = useState('');
   const download = useDownloadDocument();
+
+  // Upload-for-an-employee controls (admin/HR only).
+  const upload = useAdminUploadDocument();
+  const [upEmployeeId, setUpEmployeeId] = useState('');
+  const [upCategory, setUpCategory] = useState('AADHAAR');
+  const [upError, setUpError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const pickAndUpload = (file?: File) => {
+    if (!file) return;
+    if (!upEmployeeId) {
+      setUpError('Select an employee first.');
+      return;
+    }
+    setUpError(null);
+    upload.mutate(
+      { employeeId: upEmployeeId, category: upCategory, file },
+      { onError: (e) => setUpError(errorMessage(e, 'Could not upload document')) },
+    );
+  };
 
   const employees = useEmployees({ page: 0, size: 200, enabled: canViewAll });
   const all = useAllDocuments(employeeId || undefined, canViewAll);
@@ -101,6 +127,70 @@ export function DocumentsPage() {
           </TextField>
         )}
       </Stack>
+
+      {canViewAll && (
+        <Paper
+          elevation={0}
+          sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, p: 2, mb: 2 }}
+        >
+          <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5 }}>
+            Add a document for an employee
+          </Typography>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
+            <TextField
+              select
+              size="small"
+              label="Employee"
+              value={upEmployeeId}
+              onChange={(e) => setUpEmployeeId(e.target.value)}
+              sx={{ minWidth: 240 }}
+            >
+              <MenuItem value="">Select an employee</MenuItem>
+              {employeeOptions.map((o) => (
+                <MenuItem key={o.id} value={o.id}>
+                  {o.label}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              size="small"
+              label="Type"
+              value={upCategory}
+              onChange={(e) => setUpCategory(e.target.value)}
+              sx={{ minWidth: 180 }}
+            >
+              {CATEGORY_OPTIONS.map((c) => (
+                <MenuItem key={c.value} value={c.value}>
+                  {c.label}
+                </MenuItem>
+              ))}
+            </TextField>
+            <input
+              ref={fileRef}
+              type="file"
+              hidden
+              onChange={(e) => {
+                pickAndUpload(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+            <Button
+              variant="contained"
+              startIcon={<UploadIcon />}
+              disabled={upload.isPending}
+              onClick={() => fileRef.current?.click()}
+            >
+              {upload.isPending ? 'Uploading…' : 'Upload'}
+            </Button>
+          </Stack>
+          {upError && (
+            <Alert severity="error" sx={{ mt: 1.5 }}>
+              {upError}
+            </Alert>
+          )}
+        </Paper>
+      )}
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
         {isLoading ? (

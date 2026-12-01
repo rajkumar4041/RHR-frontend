@@ -33,6 +33,10 @@ interface Props {
 const schema = Yup.object({
   title: Yup.string().trim().required('Required').max(200),
   description: Yup.string().max(2000),
+  mustHaveSkills: Yup.string().max(2000),
+  goodToKnow: Yup.string().max(2000),
+  roundsOfInterview: Yup.string().max(1000),
+  preferredCandidate: Yup.string().max(2000),
   openings: Yup.number().typeError('Must be a number').integer().min(1, 'At least 1').required('Required'),
 });
 
@@ -61,6 +65,10 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
       title: job?.title ?? '',
       departmentId: job?.departmentId ?? '',
       description: job?.description ?? '',
+      mustHaveSkills: job?.mustHaveSkills ?? '',
+      goodToKnow: job?.goodToKnow ?? '',
+      roundsOfInterview: job?.roundsOfInterview ?? '',
+      preferredCandidate: job?.preferredCandidate ?? '',
       openings: job?.openings ?? 1,
     },
     validationSchema: schema,
@@ -70,6 +78,10 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
         title: values.title.trim(),
         departmentId: values.departmentId || null,
         description: values.description.trim() || null,
+        mustHaveSkills: values.mustHaveSkills.trim() || null,
+        goodToKnow: values.goodToKnow.trim() || null,
+        roundsOfInterview: values.roundsOfInterview.trim() || null,
+        preferredCandidate: values.preferredCandidate.trim() || null,
         openings: Number(values.openings),
       };
       try {
@@ -186,7 +198,34 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
                   </MenuItem>
                 ))}
               </TextField>
-              <TextField label="Description" multiline minRows={3} {...text('description')} />
+              <TextField label="Overview" multiline minRows={2} {...text('description')} />
+              <TextField
+                label="Must have the following skills"
+                placeholder="One per line"
+                multiline
+                minRows={2}
+                {...text('mustHaveSkills')}
+              />
+              <TextField
+                label="Good to know"
+                placeholder="One per line"
+                multiline
+                minRows={2}
+                {...text('goodToKnow')}
+              />
+              <TextField
+                label="Rounds of interview"
+                placeholder="e.g. Screening → Technical → HR"
+                multiline
+                minRows={2}
+                {...text('roundsOfInterview')}
+              />
+              <TextField
+                label="Preferred candidate / plus points"
+                multiline
+                minRows={2}
+                {...text('preferredCandidate')}
+              />
               <TextField label="Openings" type="number" inputProps={{ min: 1 }} {...text('openings')} />
               {!editing && !notificationsEnabled && (
                 <Typography variant="caption" color="text.secondary">
