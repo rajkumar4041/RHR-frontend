@@ -47,29 +47,51 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
 
   const logoSrc = branding?.hasLogo && slug ? brandingImageUrl(slug, 'logo') : rhrLogo;
   const defaultBg = 'radial-gradient(ellipse at 50% 0%, hsl(220,35%,97%), hsl(220,20%,92%))';
-  const background =
-    branding?.loginBgMode === 'COLOR' && branding.loginBgColor
+  const isImage = branding?.loginBgMode === 'IMAGE' && branding.hasLoginBgImage && Boolean(slug);
+  const background = isImage
+    ? defaultBg // base behind the blurred image layer
+    : branding?.loginBgMode === 'COLOR' && branding.loginBgColor
       ? branding.loginBgColor
-      : branding?.loginBgMode === 'IMAGE' && branding.hasLoginBgImage && slug
-        ? `center / cover no-repeat url("${brandingImageUrl(slug, 'login-bg')}")`
-        : defaultBg;
+      : defaultBg;
 
   return (
     <Box
       sx={{
+        position: 'relative',
         minHeight: '100vh',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         p: { xs: 2, md: 4 },
+        overflow: 'hidden',
         background,
       }}
     >
+      {isImage && slug && (
+        <>
+          {/* Blurred background image */}
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: -24,
+              zIndex: 0,
+              backgroundImage: `url("${brandingImageUrl(slug, 'login-bg')}")`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              filter: 'blur(2px)',
+              transform: 'scale(1.06)',
+            }}
+          />
+          {/* Light scrim so the text + form stay readable */}
+          <Box sx={{ position: 'absolute', inset: 0, zIndex: 0, bgcolor: 'rgba(255,255,255,0.5)' }} />
+        </>
+      )}
+
       <Stack
         direction={{ xs: 'column', md: 'row' }}
         spacing={{ xs: 4, md: 8 }}
         alignItems="center"
-        sx={{ width: '100%', maxWidth: 1100 }}
+        sx={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 1100 }}
       >
         {/* Left — brand + features */}
         <Box sx={{ flex: 1, display: { xs: 'none', md: 'block' } }}>

@@ -33,18 +33,20 @@ function ImageUploader({
   hasImage,
   slug,
   canEdit,
-  version,
 }: {
   label: string;
   kind: BrandingKind;
   hasImage: boolean;
   slug: string | null;
   canEdit: boolean;
-  version: number;
 }) {
   const upload = useUploadBrandingImage();
   const clear = useClearBrandingImage();
   const inputRef = useRef<HTMLInputElement>(null);
+  // Bumped after each upload/remove so the <img> URL changes and the browser
+  // fetches the new image instead of a cached one.
+  const [version, setVersion] = useState(0);
+  const bump = () => setVersion(Date.now());
 
   return (
     <Stack direction="row" spacing={2} alignItems="center">
@@ -85,7 +87,7 @@ function ImageUploader({
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) upload.mutate({ kind, file });
+            if (file) upload.mutate({ kind, file }, { onSuccess: bump });
             e.target.value = '';
           }}
         />
@@ -100,7 +102,12 @@ function ImageUploader({
               Upload
             </Button>
             {hasImage && (
-              <Button size="small" color="error" disabled={clear.isPending} onClick={() => clear.mutate(kind)}>
+              <Button
+                size="small"
+                color="error"
+                disabled={clear.isPending}
+                onClick={() => clear.mutate(kind, { onSuccess: bump })}
+              >
                 Remove
               </Button>
             )}
@@ -122,7 +129,6 @@ export function ConfigurationPanel() {
   const updateMeta = useUpdateBrandingMeta();
 
   const [error, setError] = useState<string | null>(null);
-  const [v, setV] = useState(0); // cache-bust version for image previews
 
   const saveSettings = async (patch: Partial<NonNullable<typeof settings>>) => {
     if (!settings) return;
@@ -226,12 +232,9 @@ export function ConfigurationPanel() {
           </Typography>
           <Divider />
 
-          <ImageUploader label="Company logo" kind="logo" hasImage={!!branding?.hasLogo} slug={slug} canEdit={canEdit} version={v} />
-          <ImageUploader label="Favicon" kind="favicon" hasImage={!!branding?.hasFavicon} slug={slug} canEdit={canEdit} version={v} />
-          <ImageUploader label="Login background image" kind="login-bg" hasImage={!!branding?.hasLoginBgImage} slug={slug} canEdit={canEdit} version={v} />
-          <Button size="small" onClick={() => setV((n) => n + 1)} sx={{ alignSelf: 'flex-start' }}>
-            Refresh previews
-          </Button>
+          <ImageUploader label="Company logo" kind="logo" hasImage={!!branding?.hasLogo} slug={slug} canEdit={canEdit} />
+          <ImageUploader label="Favicon" kind="favicon" hasImage={!!branding?.hasFavicon} slug={slug} canEdit={canEdit} />
+          <ImageUploader label="Login background image" kind="login-bg" hasImage={!!branding?.hasLoginBgImage} slug={slug} canEdit={canEdit} />
 
           <Divider />
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
