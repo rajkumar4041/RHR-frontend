@@ -10,6 +10,7 @@ import DevicesIcon from '@mui/icons-material/DevicesOutlined';
 import SupportIcon from '@mui/icons-material/SupportAgentOutlined';
 import CreditCardIcon from '@mui/icons-material/CreditCardOutlined';
 import BarChartIcon from '@mui/icons-material/BarChartOutlined';
+import ShieldIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import type { SvgIconComponent } from '@mui/icons-material';
 
 export interface NavItem {
@@ -37,6 +38,12 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Helpdesk', to: '/helpdesk', icon: SupportIcon },
   { label: 'Reports', to: '/reports', icon: BarChartIcon, roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'FINANCE_MANAGER', 'DEPARTMENT_MANAGER'] },
   { label: 'Billing', to: '/billing', icon: CreditCardIcon, roles: ['COMPANY_ADMIN', 'FINANCE_MANAGER'] },
+  {
+    label: 'Roles & Access',
+    to: '/roles-access',
+    icon: ShieldIcon,
+    roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'DEPARTMENT_MANAGER', 'TEAM_LEADER'],
+  },
   { label: 'Home', to: '/platform', icon: DashboardIcon, platformOnly: true },
   { label: 'Companies', to: '/platform/companies', icon: PeopleIcon, platformOnly: true },
   { label: 'Billing', to: '/platform/billing', icon: CreditCardIcon, platformOnly: true },

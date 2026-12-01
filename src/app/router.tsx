@@ -22,6 +22,7 @@ import { PlatformBillingPage } from '@/features/platform/PlatformBillingPage';
 import { PlatformSupportPage } from '@/features/platform/PlatformSupportPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
+import { RolesAccessPage } from '@/features/rbac/RolesAccessPage';
 
 export function AppRouter() {
   return (
@@ -54,6 +55,7 @@ export function AppRouter() {
         <Route path="/platform/support" element={<PlatformSupportPage />} />
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/roles-access" element={<RolesAccessPage />} />
         <Route path="/security" element={<Navigate to="/profile" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
