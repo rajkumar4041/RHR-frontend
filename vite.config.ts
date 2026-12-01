@@ -12,6 +12,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Accept company subdomains in dev, e.g. http://demo-corp.localhost:5173
+    allowedHosts: ['localhost', '.localhost'],
     proxy: {
       '/api': {
         target: 'http://localhost:8081',

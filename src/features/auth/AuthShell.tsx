@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import { Box, Paper, Stack, Typography } from '@mui/material';
-import rhrLogo from '@/assets/rhr-logo.png';
+import rhrLogo from '@/assets/rhr-logo-trimmed.png';
+import {
+  companySlugFromUrl,
+  usePublicBranding,
+  brandingImageUrl,
+} from '@/features/branding/brandingApi';
 import BoltIcon from '@mui/icons-material/BoltOutlined';
 import ShieldIcon from '@mui/icons-material/VerifiedUserOutlined';
 import DevicesIcon from '@mui/icons-material/DevicesOutlined';
@@ -37,6 +42,18 @@ const FEATURES = [
 
 /** Sign-in-side layout: feature highlights on the left, a form card on the right. */
 export function AuthShell({ title, subtitle, children }: AuthShellProps) {
+  const slug = companySlugFromUrl();
+  const branding = usePublicBranding(slug).data;
+
+  const logoSrc = branding?.hasLogo && slug ? brandingImageUrl(slug, 'logo') : rhrLogo;
+  const defaultBg = 'radial-gradient(ellipse at 50% 0%, hsl(220,35%,97%), hsl(220,20%,92%))';
+  const background =
+    branding?.loginBgMode === 'COLOR' && branding.loginBgColor
+      ? branding.loginBgColor
+      : branding?.loginBgMode === 'IMAGE' && branding.hasLoginBgImage && slug
+        ? `center / cover no-repeat url("${brandingImageUrl(slug, 'login-bg')}")`
+        : defaultBg;
+
   return (
     <Box
       sx={{
@@ -45,8 +62,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         alignItems: 'center',
         justifyContent: 'center',
         p: { xs: 2, md: 4 },
-        background:
-          'radial-gradient(ellipse at 50% 0%, hsl(220,35%,97%), hsl(220,20%,92%))',
+        background,
       }}
     >
       <Stack
@@ -59,9 +75,9 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         <Box sx={{ flex: 1, display: { xs: 'none', md: 'block' } }}>
           <Box
             component="img"
-            src={rhrLogo}
-            alt="RHR HRMS"
-            sx={{ height: 72, width: 'auto', objectFit: 'contain', mb: 5, borderRadius: 1.5 }}
+            src={logoSrc}
+            alt={branding?.companyName ?? 'RHR HRMS'}
+            sx={{ height: 56, width: 'auto', objectFit: 'contain', mb: 5 }}
           />
           <Stack spacing={3.5}>
             {FEATURES.map((f) => {

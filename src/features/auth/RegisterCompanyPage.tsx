@@ -16,6 +16,16 @@ import { errorMessage } from '@/lib/axios';
 import { AuthShell } from './AuthShell';
 import { PasswordField } from '@/components/PasswordField';
 
+/** Mirror of the backend slug generation, for a live preview of the login URL. */
+function recommendedSlug(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40) || 'your-company';
+}
+
 const schema = Yup.object({
   companyName: Yup.string().trim().required('Company name is required').max(200),
   adminFirstName: Yup.string().trim().required('First name is required').max(100),
@@ -74,6 +84,14 @@ export function RegisterCompanyPage() {
         <Stack spacing={2.5}>
           {serverError && <Alert severity="error">{serverError}</Alert>}
           <TextField label="Company name" {...field('companyName')} />
+          {formik.values.companyName.trim() && (
+            <Typography variant="caption" color="text.secondary" sx={{ mt: -1.5 }}>
+              Your login URL will be{' '}
+              <Box component="span" sx={{ fontFamily: 'monospace', color: 'primary.main' }}>
+                {recommendedSlug(formik.values.companyName)}.rhr.com
+              </Box>
+            </Typography>
+          )}
           <Stack direction="row" spacing={2}>
             <TextField label="First name" {...field('adminFirstName')} />
             <TextField label="Last name" {...field('adminLastName')} />

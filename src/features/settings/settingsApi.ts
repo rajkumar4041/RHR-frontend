@@ -4,6 +4,8 @@ import type { ApiResponse } from '@/types/api';
 
 export interface CompanySettings {
   payslipEmailsEnabled: boolean;
+  autosendEnabled: boolean;
+  autosendDay: number | null;
 }
 
 const settingsKey = ['company', 'settings'] as const;

@@ -39,6 +39,28 @@ export function usePayslips({ page, size, employeeId, year }: PayslipListParams)
   });
 }
 
+export interface SalaryRow {
+  employeeId: string;
+  employeeCode: string;
+  name: string;
+  email: string;
+  basic: number;
+  hra: number;
+  allowances: number;
+  deductions: number;
+  gross: number;
+  net: number;
+  effectiveFrom: string | null;
+}
+
+/** All employees with their current salary (admin/HR/finance/payroll only). */
+export function useAllSalaries() {
+  return useQuery({
+    queryKey: [...payrollKeys.all, 'salaries', 'all'],
+    queryFn: async () => unwrap(await http.get<ApiResponse<SalaryRow[]>>('/payroll/structures/all')),
+  });
+}
+
 export function useSalaryStructures(employeeId?: string) {
   return useQuery({
     queryKey: payrollKeys.structures(employeeId),

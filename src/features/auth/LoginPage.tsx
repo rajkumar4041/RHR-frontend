@@ -15,6 +15,7 @@ import { useLogin, useVerifyMfa } from './authApi';
 import { errorMessage } from '@/lib/axios';
 import { AuthShell } from './AuthShell';
 import { PasswordField } from '@/components/PasswordField';
+import { companySlugFromUrl } from '@/features/branding/brandingApi';
 
 const schema = Yup.object({
   companySlug: Yup.string().trim().max(80, 'Too long'),
@@ -33,7 +34,7 @@ export function LoginPage() {
   const [useRecovery, setUseRecovery] = useState(false);
 
   const formik = useFormik({
-    initialValues: { companySlug: '', email: '', password: '' },
+    initialValues: { companySlug: companySlugFromUrl() ?? '', email: '', password: '' },
     validationSchema: schema,
     onSubmit: async (values) => {
       setServerError(null);

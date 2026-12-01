@@ -8,9 +8,11 @@ import type { ApiResponse, TokenResponse } from '@/types/api';
 
 const baseURL = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api`;
 
+// Note: do NOT pin a global 'Content-Type: application/json'. Axios sets JSON
+// automatically for object bodies, and leaves FormData alone so the browser can
+// add the multipart boundary (pinning JSON makes axios serialize FormData to JSON).
 export const http: AxiosInstance = axios.create({
   baseURL,
-  headers: { 'Content-Type': 'application/json' },
 });
 
 // Attach the access token to every request.

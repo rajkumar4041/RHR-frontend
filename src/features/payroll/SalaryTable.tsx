@@ -1,0 +1,146 @@
+import { useMemo, useState } from 'react';
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from '@mui/material';
+import DownloadIcon from '@mui/icons-material/DownloadOutlined';
+import { useAllSalaries, type SalaryRow } from './payrollApi';
+
+const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+
+function toCsv(rows: SalaryRow[]): string {
+  const headers = [
+    'Employee Code', 'Name', 'Email', 'Basic', 'HRA', 'Allowances', 'Deductions', 'Gross', 'Net', 'Effective From',
+  ];
+  const esc = (v: string | number | null) => {
+    const s = v == null ? '' : String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = rows.map((r) =>
+    [r.employeeCode, r.name, r.email, r.basic, r.hra, r.allowances, r.deductions, r.gross, r.net, r.effectiveFrom ?? '']
+      .map(esc)
+      .join(','),
+  );
+  return [headers.join(','), ...lines].join('\n');
+}
+
+/** All-employee salaries with a search filter + CSV download. */
+export function SalaryTable() {
+  const { data, isLoading } = useAllSalaries();
+  const [q, setQ] = useState('');
+
+  const rows = useMemo(() => {
+    const all = data ?? [];
+    const term = q.trim().toLowerCase();
+    if (!term) return all;
+    return all.filter(
+      (r) =>
+        r.name.toLowerCase().includes(term) ||
+        r.employeeCode?.toLowerCase().includes(term) ||
+        r.email?.toLowerCase().includes(term),
+    );
+  }, [data, q]);
+
+  const download = () => {
+    const blob = new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `employee-salaries-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={1.5}
+        justifyContent="space-between"
+        alignItems={{ sm: 'center' }}
+        sx={{ p: 2 }}
+      >
+        <Typography variant="subtitle1" fontWeight={700}>
+          All employee salaries
+        </Typography>
+        <Stack direction="row" spacing={1.5}>
+          <TextField
+            size="small"
+            placeholder="Filter by name, code or email"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            sx={{ minWidth: 240 }}
+          />
+          <Button
+            variant="outlined"
+            startIcon={<DownloadIcon />}
+            disabled={rows.length === 0}
+            onClick={download}
+          >
+            Download CSV
+          </Button>
+        </Stack>
+      </Stack>
+
+      {isLoading ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+          <CircularProgress size={24} />
+        </Box>
+      ) : rows.length === 0 ? (
+        <Box sx={{ p: 4, textAlign: 'center' }}>
+          <Typography color="text.secondary">No matching employees.</Typography>
+        </Box>
+      ) : (
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Employee</TableCell>
+              <TableCell align="right">Basic</TableCell>
+              <TableCell align="right">HRA</TableCell>
+              <TableCell align="right">Allowances</TableCell>
+              <TableCell align="right">Deductions</TableCell>
+              <TableCell align="right">Gross</TableCell>
+              <TableCell align="right">Net</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.map((r) => (
+              <TableRow key={r.employeeId} hover>
+                <TableCell>
+                  <Typography variant="body2" fontWeight={600}>
+                    {r.name}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {r.employeeCode}
+                  </Typography>
+                </TableCell>
+                <TableCell align="right">{inr(r.basic)}</TableCell>
+                <TableCell align="right">{inr(r.hra)}</TableCell>
+                <TableCell align="right">{inr(r.allowances)}</TableCell>
+                <TableCell align="right">{inr(r.deductions)}</TableCell>
+                <TableCell align="right">{inr(r.gross)}</TableCell>
+                <TableCell align="right">
+                  <Typography variant="body2" fontWeight={700}>
+                    {inr(r.net)}
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </Paper>
+  );
+}

@@ -30,6 +30,7 @@ import { GeneratePayslipDialog } from './GeneratePayslipDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { BlurGuard } from '@/components/BlurGuard';
 import { MyPayroll } from './MyPayroll';
+import { SalaryTable } from './SalaryTable';
 import { useEmployees } from '@/features/employees/employeeApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
 import type { Payslip, PayslipStatus } from '@/types/payroll';
@@ -123,6 +124,8 @@ function AdminPayroll() {
           </Stack>
         )}
       </Stack>
+
+      <SalaryTable />
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} sx={{ p: 2 }}>

@@ -43,6 +43,7 @@ export interface CurrentUser {
   platformAdmin: boolean;
   mfaEnabled: boolean;
   mfaMethod: MfaMethod | null;
+  companySlug: string | null;
   roles: string[];
 }
 

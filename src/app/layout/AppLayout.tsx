@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   AppBar,
@@ -32,7 +32,8 @@ import { useUiStore } from '@/stores/uiStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { visibleNav } from '@/app/navConfig';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
-import rhrLogo from '@/assets/rhr-logo.png';
+import { usePublicBranding, brandingImageUrl } from '@/features/branding/brandingApi';
+import rhrLogo from '@/assets/rhr-logo-trimmed.png';
 
 const DRAWER_WIDTH = 256;
 
@@ -47,6 +48,23 @@ export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [supportOpen, setSupportOpen] = useState(false);
+
+  // Company white-label: use their logo + favicon when configured.
+  const slug = user?.companySlug ?? null;
+  const branding = usePublicBranding(slug).data;
+  const logoSrc = branding?.hasLogo && slug ? brandingImageUrl(slug, 'logo') : rhrLogo;
+
+  useEffect(() => {
+    if (branding?.hasFavicon && slug) {
+      let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.href = brandingImageUrl(slug, 'favicon');
+    }
+  }, [branding?.hasFavicon, slug]);
 
   const roles = user?.roles ?? [];
   // Employees raise queries via the Helpdesk; everyone else uses Help & support.
@@ -79,9 +97,9 @@ export function AppLayout() {
       <Toolbar sx={{ px: 3 }}>
         <Box
           component="img"
-          src={rhrLogo}
+          src={logoSrc}
           alt="RHR HRMS"
-          sx={{ height: 38, width: 'auto', objectFit: 'contain', borderRadius: 1 }}
+          sx={{ height: 30, width: 'auto', objectFit: 'contain' }}
         />
       </Toolbar>
       <Divider />
