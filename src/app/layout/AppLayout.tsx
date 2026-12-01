@@ -21,7 +21,7 @@ import {
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
-import SecurityIcon from '@mui/icons-material/SecurityOutlined';
+import PersonIcon from '@mui/icons-material/PersonOutlineOutlined';
 import DarkModeIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeIcon from '@mui/icons-material/LightModeOutlined';
 import MoreVertIcon from '@mui/icons-material/MoreVertRounded';
@@ -181,6 +181,12 @@ export function AppLayout() {
           </Stack>
         </Box>
         <Divider />
+        <MenuItem component={RouterLink} to="/profile" onClick={() => setAnchorEl(null)}>
+          <ListItemIcon>
+            <PersonIcon fontSize="small" />
+          </ListItemIcon>
+          Profile
+        </MenuItem>
         <MenuItem
           onClick={() => {
             setAnchorEl(null);
@@ -192,12 +198,6 @@ export function AppLayout() {
             <HelpIcon fontSize="small" />
           </ListItemIcon>
           Help &amp; support
-        </MenuItem>
-        <MenuItem component={RouterLink} to="/security" onClick={() => setAnchorEl(null)}>
-          <ListItemIcon>
-            <SecurityIcon fontSize="small" />
-          </ListItemIcon>
-          Security
         </MenuItem>
         <MenuItem onClick={handleLogout}>
           <ListItemIcon>

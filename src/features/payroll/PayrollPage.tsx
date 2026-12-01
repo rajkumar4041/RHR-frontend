@@ -28,6 +28,7 @@ import {
 import { SalaryStructureDialog } from './SalaryStructureDialog';
 import { GeneratePayslipDialog } from './GeneratePayslipDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { BlurGuard } from '@/components/BlurGuard';
 import { MyPayroll } from './MyPayroll';
 import { useEmployees } from '@/features/employees/employeeApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
@@ -64,7 +65,8 @@ function monthLabel(month: number): string {
 /** Routes employees to their self-salary view; admins/payroll see the management table. */
 export function PayrollPage() {
   const canManage = useHasAnyRole()('COMPANY_ADMIN', 'PAYROLL_MANAGER', 'FINANCE_MANAGER');
-  return canManage ? <AdminPayroll /> : <MyPayroll />;
+  // Salary is sensitive — blur it until the viewer explicitly previews it.
+  return <BlurGuard hint="Salary details are hidden — click to view">{canManage ? <AdminPayroll /> : <MyPayroll />}</BlurGuard>;
 }
 
 function AdminPayroll() {

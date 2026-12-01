@@ -21,7 +21,7 @@ import { PlatformCompaniesPage } from '@/features/platform/PlatformCompaniesPage
 import { PlatformBillingPage } from '@/features/platform/PlatformBillingPage';
 import { PlatformSupportPage } from '@/features/platform/PlatformSupportPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
-import { SecurityPage } from '@/features/security/SecurityPage';
+import { ProfilePage } from '@/features/profile/ProfilePage';
 
 export function AppRouter() {
   return (
@@ -53,7 +53,8 @@ export function AppRouter() {
         <Route path="/platform/billing" element={<PlatformBillingPage />} />
         <Route path="/platform/support" element={<PlatformSupportPage />} />
         <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/security" element={<SecurityPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/security" element={<Navigate to="/profile" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
