@@ -107,15 +107,31 @@ export function AppLayout() {
       <Divider />
       {/* User card at the bottom of the sidebar */}
       <Stack direction="row" alignItems="center" spacing={1.5} sx={{ p: 1.5 }}>
-        <Avatar sx={{ bgcolor: 'primary.main', width: 38, height: 38, fontSize: 14 }}>{initials}</Avatar>
-        <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="body2" fontWeight={700} noWrap>
-            {user?.firstName} {user?.lastName}
-          </Typography>
-          <Typography variant="caption" color="text.secondary" noWrap>
-            {prettyRole}
-          </Typography>
-        </Box>
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1.5}
+          onClick={() => navigate('/profile')}
+          sx={{
+            minWidth: 0,
+            flex: 1,
+            cursor: 'pointer',
+            borderRadius: 1,
+            p: 0.5,
+            m: -0.5,
+            '&:hover': { bgcolor: 'action.hover' },
+          }}
+        >
+          <Avatar sx={{ bgcolor: 'primary.main', width: 38, height: 38, fontSize: 14 }}>{initials}</Avatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="body2" fontWeight={700} noWrap>
+              {user?.firstName} {user?.lastName}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" noWrap>
+              {prettyRole}
+            </Typography>
+          </Box>
+        </Stack>
         <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)}>
           <MoreVertIcon fontSize="small" />
         </IconButton>
