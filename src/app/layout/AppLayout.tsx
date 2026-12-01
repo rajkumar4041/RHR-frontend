@@ -32,6 +32,7 @@ import { useUiStore } from '@/stores/uiStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { visibleNav } from '@/app/navConfig';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
+import rhrLogo from '@/assets/rhr-logo.png';
 
 const DRAWER_WIDTH = 256;
 
@@ -76,10 +77,12 @@ export function AppLayout() {
   const drawerContent = (
     <Stack sx={{ height: '100%' }}>
       <Toolbar sx={{ px: 3 }}>
-        <Typography variant="h5" fontWeight={800} color="primary.main">
-          RHR
-          <Box component="span" sx={{ color: 'text.secondary', fontWeight: 600 }}> HRMS</Box>
-        </Typography>
+        <Box
+          component="img"
+          src={rhrLogo}
+          alt="RHR HRMS"
+          sx={{ height: 38, width: 'auto', objectFit: 'contain', borderRadius: 1 }}
+        />
       </Toolbar>
       <Divider />
       <List sx={{ px: 1.5, py: 1.5, flex: 1, overflowY: 'auto' }}>

@@ -20,6 +20,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import { useChangeGoalStatus, useGoals } from './performanceApi';
@@ -100,7 +101,7 @@ export function PerformancePage() {
             <MenuItem value="">All statuses</MenuItem>
             {GOAL_STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
-                {s}
+                {humanize(s)}
               </MenuItem>
             ))}
           </TextField>
@@ -175,7 +176,7 @@ export function PerformancePage() {
                             >
                               {GOAL_STATUSES.map((s) => (
                                 <MenuItem key={s} value={s}>
-                                  {s}
+                                  {humanize(s)}
                                 </MenuItem>
                               ))}
                             </TextField>

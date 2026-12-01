@@ -87,6 +87,8 @@ export interface CompanyBilling {
   subscriptionStatus: string;
   latestInvoiceStatus: string;
   paymentStatus: PaymentStatus;
+  monthlyAmount: number | null;
+  employeeLimit: number | null;
   billed: number;
   paid: number;
   lastPaidAt: string | null;
@@ -122,6 +124,38 @@ export interface PlatformSupportItem {
   status: string;
   response: string | null;
   createdAt: string;
+}
+
+export function useSetTenantBilling() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      amount,
+      employeeLimit,
+      dueDate,
+    }: {
+      id: string;
+      amount: number;
+      employeeLimit?: number | null;
+      dueDate?: string;
+    }) => {
+      await http.post(`/platform/tenants/${id}/billing`, {
+        amount,
+        employeeLimit: employeeLimit ?? null,
+        dueDate: dueDate ?? null,
+      });
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: platformKeys.all }),
+  });
+}
+
+export function useSendPaymentReminder() {
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await http.post(`/platform/tenants/${id}/payment-reminder`, {});
+    },
+  });
 }
 
 export function useRevenue(period?: Period) {

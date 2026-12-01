@@ -18,6 +18,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import CategoryIcon from '@mui/icons-material/CategoryOutlined';
 import { useDecideExpenseClaim, useExpenseCategories, useExpenseClaims } from './expenseApi';
@@ -119,7 +120,7 @@ export function ExpensePage() {
             <MenuItem value="">All statuses</MenuItem>
             {EXPENSE_STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
-                {s}
+                {humanize(s)}
               </MenuItem>
             ))}
           </TextField>

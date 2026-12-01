@@ -18,6 +18,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import { useCancelSubscription, useInvoices, useSubscription } from './billingApi';
 import { ChangePlanDialog } from './ChangePlanDialog';
@@ -114,7 +115,7 @@ export function BillingPage() {
             <MenuItem value="">All statuses</MenuItem>
             {INVOICE_STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
-                {s}
+                {humanize(s)}
               </MenuItem>
             ))}
           </TextField>

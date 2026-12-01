@@ -18,6 +18,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import TuneIcon from '@mui/icons-material/Tune';
 import { useDecideLeave, useLeaveRequests, useLeaveTypes } from './leaveApi';
@@ -84,7 +85,7 @@ export function LeavePage() {
             <MenuItem value="">All statuses</MenuItem>
             {LEAVE_STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
-                {s}
+                {humanize(s)}
               </MenuItem>
             ))}
           </TextField>

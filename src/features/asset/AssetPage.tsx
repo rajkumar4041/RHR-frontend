@@ -20,6 +20,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import AssignIcon from '@mui/icons-material/AssignmentIndOutlined';
@@ -112,7 +113,7 @@ export function AssetPage() {
             <MenuItem value="">All statuses</MenuItem>
             {ASSET_STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
-                {s}
+                {humanize(s)}
               </MenuItem>
             ))}
           </TextField>

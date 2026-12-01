@@ -1,4 +1,5 @@
 import { MenuItem, TextField } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import { useUpdateTicketStatus } from './helpdeskApi';
 import { TICKET_STATUSES, type Ticket, type TicketStatus } from '@/types/helpdesk';
 
@@ -22,7 +23,7 @@ export function TicketStatusSelect({ ticket, disabled }: Props) {
     >
       {TICKET_STATUSES.map((s) => (
         <MenuItem key={s} value={s}>
-          {s.replace('_', ' ')}
+          {humanize(s)}
         </MenuItem>
       ))}
     </TextField>

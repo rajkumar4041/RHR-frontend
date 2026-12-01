@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Box, Paper, Stack, Typography } from '@mui/material';
+import rhrLogo from '@/assets/rhr-logo.png';
 import BoltIcon from '@mui/icons-material/BoltOutlined';
 import ShieldIcon from '@mui/icons-material/VerifiedUserOutlined';
 import DevicesIcon from '@mui/icons-material/DevicesOutlined';
@@ -56,10 +57,12 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
       >
         {/* Left — brand + features */}
         <Box sx={{ flex: 1, display: { xs: 'none', md: 'block' } }}>
-          <Typography variant="h5" fontWeight={800} color="primary.main" mb={5}>
-            RHR
-            <Box component="span" sx={{ color: 'text.secondary', fontWeight: 600 }}> HRMS</Box>
-          </Typography>
+          <Box
+            component="img"
+            src={rhrLogo}
+            alt="RHR HRMS"
+            sx={{ height: 72, width: 'auto', objectFit: 'contain', mb: 5, borderRadius: 1.5 }}
+          />
           <Stack spacing={3.5}>
             {FEATURES.map((f) => {
               const Icon = f.icon;

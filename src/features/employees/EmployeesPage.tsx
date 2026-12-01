@@ -20,6 +20,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
@@ -97,7 +98,7 @@ export function EmployeesPage() {
             <MenuItem value="">All statuses</MenuItem>
             {EMPLOYMENT_STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
-                {s.replace('_', ' ')}
+                {humanize(s)}
               </MenuItem>
             ))}
           </TextField>

@@ -12,6 +12,7 @@ import {
   Stack,
   TextField,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import { useCreateTicket } from './helpdeskApi';
 import { useUsers } from '@/features/users/usersApi';
 import { TICKET_PRIORITIES, type TicketPayload } from '@/types/helpdesk';
@@ -92,7 +93,7 @@ export function TicketFormDialog({ open, onClose }: Props) {
               <TextField select label="Priority" {...text('priority')}>
                 {TICKET_PRIORITIES.map((p) => (
                   <MenuItem key={p} value={p}>
-                    {p}
+                    {humanize(p)}
                   </MenuItem>
                 ))}
               </TextField>

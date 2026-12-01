@@ -11,6 +11,7 @@ import {
   Stack,
   TextField,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import { useCreateEmployee, useDepartments, useDesignations, useUpdateEmployee } from './employeeApi';
 import { EMPLOYMENT_STATUSES, type Employee, type EmployeePayload } from '@/types/employee';
 import { errorMessage } from '@/lib/axios';
@@ -102,7 +103,7 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
               <TextField select label="Status" {...text('employmentStatus')}>
                 {EMPLOYMENT_STATUSES.map((s) => (
                   <MenuItem key={s} value={s}>
-                    {s.replace('_', ' ')}
+                    {humanize(s)}
                   </MenuItem>
                 ))}
               </TextField>

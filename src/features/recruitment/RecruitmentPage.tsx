@@ -18,6 +18,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
 import { useCloseJobPosting, useJobPostings } from './recruitmentApi';
@@ -89,7 +90,7 @@ export function RecruitmentPage() {
             <MenuItem value="">All statuses</MenuItem>
             {JOB_STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
-                {s}
+                {humanize(s)}
               </MenuItem>
             ))}
           </TextField>

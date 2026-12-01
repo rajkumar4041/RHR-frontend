@@ -18,6 +18,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import { useInvoiceAction, useInvoiceDetail } from './billingApi';
 import { errorMessage } from '@/lib/axios';
 import type { InvoiceStatus } from '@/types/billing';
@@ -182,7 +183,7 @@ export function InvoiceDetailDialog({
                   >
                     {['BANK_TRANSFER', 'CASH', 'CARD', 'UPI', 'MANUAL', 'OTHER'].map((m) => (
                       <MenuItem key={m} value={m}>
-                        {m.replace('_', ' ')}
+                        {humanize(m)}
                       </MenuItem>
                     ))}
                   </TextField>

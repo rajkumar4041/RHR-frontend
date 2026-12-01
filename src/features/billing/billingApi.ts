@@ -42,10 +42,10 @@ export function useChangePlan() {
   });
 }
 
-/** Ask the platform owner to change the plan (emails them the company details). */
+/** Ask the platform owner to discuss the plan (emails them + sends the requester a thank-you). */
 export function useRequestPlanChange() {
   return useMutation({
-    mutationFn: async (body: { planCode: string; billingCycle: string }) => {
+    mutationFn: async (body: { planType: 'UNLIMITED' | 'PER_EMPLOYEE'; employeeCount?: number }) => {
       await http.post('/billing/subscription/request-plan-change', body);
     },
   });

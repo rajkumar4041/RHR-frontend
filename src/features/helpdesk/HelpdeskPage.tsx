@@ -18,6 +18,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import { useTickets } from './helpdeskApi';
 import { TicketFormDialog } from './TicketFormDialog';
@@ -90,7 +91,7 @@ export function HelpdeskPage() {
             <MenuItem value="">All statuses</MenuItem>
             {TICKET_STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
-                {s.replace('_', ' ')}
+                {humanize(s)}
               </MenuItem>
             ))}
           </TextField>
@@ -108,7 +109,7 @@ export function HelpdeskPage() {
             <MenuItem value="">All priorities</MenuItem>
             {TICKET_PRIORITIES.map((p) => (
               <MenuItem key={p} value={p}>
-                {p}
+                {humanize(p)}
               </MenuItem>
             ))}
           </TextField>

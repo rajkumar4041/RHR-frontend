@@ -20,6 +20,7 @@ import {
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { usePlatformTenants, useSetTenantStatus, type TenantStatus } from './platformApi';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { CopyButton } from '@/components/CopyButton';
 import type { TenantSummary } from '@/types/platform';
 
 const STATUS_COLOR: Record<string, 'success' | 'warning' | 'error' | 'default'> = {
@@ -81,6 +82,7 @@ export function PlatformCompaniesPage() {
                 <TableHead>
                   <TableRow>
                     <TableCell>Company</TableCell>
+                    <TableCell>Slug</TableCell>
                     <TableCell>Email</TableCell>
                     <TableCell>Plan</TableCell>
                     <TableCell align="right">Employees</TableCell>
@@ -93,7 +95,24 @@ export function PlatformCompaniesPage() {
                   {data.content.map((row) => (
                     <TableRow key={row.id} hover>
                       <TableCell>{row.companyName}</TableCell>
-                      <TableCell>{row.email ?? '—'}</TableCell>
+                      <TableCell>
+                        <Stack direction="row" alignItems="center">
+                          <Typography variant="caption" sx={{ fontFamily: 'monospace' }}>
+                            {row.slug}
+                          </Typography>
+                          <CopyButton value={row.slug} label="Copy slug" />
+                        </Stack>
+                      </TableCell>
+                      <TableCell>
+                        {row.email ? (
+                          <Stack direction="row" alignItems="center">
+                            <span>{row.email}</span>
+                            <CopyButton value={row.email} label="Copy email" />
+                          </Stack>
+                        ) : (
+                          '—'
+                        )}
+                      </TableCell>
                       <TableCell>{row.planCode ?? '—'}</TableCell>
                       <TableCell align="right">{row.employeeCount}</TableCell>
                       <TableCell>
