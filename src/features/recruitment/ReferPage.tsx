@@ -50,7 +50,7 @@ const STATUS_COLOR: Record<ReferralStatus, 'default' | 'info' | 'primary' | 'suc
 };
 
 const hasDetails = (p: ReferralPosition) =>
-  Boolean(p.description || p.mustHaveSkills || p.goodToKnow || p.roundsOfInterview || p.preferredCandidate);
+  Boolean(p.description || p.mustHaveSkills || p.goodToKnow || p.preferredCandidate);
 
 /** Read-only view of a position's full description sections. */
 function PositionDetailsDialog({
@@ -64,7 +64,6 @@ function PositionDetailsDialog({
     { label: 'Overview', value: position?.description ?? null },
     { label: 'Must have the following skills', value: position?.mustHaveSkills ?? null },
     { label: 'Good to know', value: position?.goodToKnow ?? null },
-    { label: 'Rounds of interview', value: position?.roundsOfInterview ?? null },
     { label: 'Preferred candidate / plus points', value: position?.preferredCandidate ?? null },
   ];
   return (

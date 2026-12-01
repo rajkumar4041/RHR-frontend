@@ -210,6 +210,15 @@ export function useDepartments() {
   });
 }
 
+export function useCreateDepartment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: { name: string; code: string; description?: string | null }) =>
+      unwrap(await http.post<ApiResponse<Department>>('/org/departments', payload)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: orgKeys.departments }),
+  });
+}
+
 export function useDesignations() {
   return useQuery({
     queryKey: orgKeys.designations,

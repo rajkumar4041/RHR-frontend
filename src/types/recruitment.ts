@@ -19,7 +19,6 @@ export interface JobPosting {
   description: string | null;
   mustHaveSkills: string | null;
   goodToKnow: string | null;
-  roundsOfInterview: string | null;
   preferredCandidate: string | null;
   openings: number;
   status: JobStatus;
@@ -31,7 +30,6 @@ export interface JobPostingPayload {
   description?: string | null;
   mustHaveSkills?: string | null;
   goodToKnow?: string | null;
-  roundsOfInterview?: string | null;
   preferredCandidate?: string | null;
   openings: number;
 }
@@ -52,7 +50,6 @@ export interface ReferralPosition {
   description: string | null;
   mustHaveSkills: string | null;
   goodToKnow: string | null;
-  roundsOfInterview: string | null;
   preferredCandidate: string | null;
   openings: number;
   referralCount: number;

@@ -9,15 +9,18 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  IconButton,
   MenuItem,
   Stack,
   TextField,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActiveOutlined';
+import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
 import { useCreateJobPosting, useUpdateJobPosting } from './recruitmentApi';
-import { useDepartments } from '@/features/employees/employeeApi';
+import { useDepartments, useCreateDepartment } from '@/features/employees/employeeApi';
 import { useCompanySettings, useSetReferralNotifications } from '@/features/settings/settingsApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
 import type { JobPosting, JobPostingPayload } from '@/types/recruitment';
@@ -35,7 +38,6 @@ const schema = Yup.object({
   description: Yup.string().max(2000),
   mustHaveSkills: Yup.string().max(2000),
   goodToKnow: Yup.string().max(2000),
-  roundsOfInterview: Yup.string().max(1000),
   preferredCandidate: Yup.string().max(2000),
   openings: Yup.number().typeError('Must be a number').integer().min(1, 'At least 1').required('Required'),
 });
@@ -45,6 +47,7 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
   const create = useCreateJobPosting();
   const update = useUpdateJobPosting(job?.id ?? '');
   const departments = useDepartments();
+  const createDepartment = useCreateDepartment();
   const settings = useCompanySettings();
   const setNotifications = useSetReferralNotifications();
   const hasAnyRole = useHasAnyRole();
@@ -59,6 +62,12 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
   const [postedHint, setPostedHint] = useState(false);
   const [justEnabled, setJustEnabled] = useState(false);
 
+  // Inline "add department" within the department picker.
+  const [addDeptOpen, setAddDeptOpen] = useState(false);
+  const [deptName, setDeptName] = useState('');
+  const [deptCode, setDeptCode] = useState('');
+  const [deptError, setDeptError] = useState<string | null>(null);
+
   const formik = useFormik({
     enableReinitialize: true,
     initialValues: {
@@ -67,7 +76,6 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
       description: job?.description ?? '',
       mustHaveSkills: job?.mustHaveSkills ?? '',
       goodToKnow: job?.goodToKnow ?? '',
-      roundsOfInterview: job?.roundsOfInterview ?? '',
       preferredCandidate: job?.preferredCandidate ?? '',
       openings: job?.openings ?? 1,
     },
@@ -80,7 +88,6 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
         description: values.description.trim() || null,
         mustHaveSkills: values.mustHaveSkills.trim() || null,
         goodToKnow: values.goodToKnow.trim() || null,
-        roundsOfInterview: values.roundsOfInterview.trim() || null,
         preferredCandidate: values.preferredCandidate.trim() || null,
         openings: Number(values.openings),
       };
@@ -190,14 +197,30 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
             <Stack spacing={2.5} sx={{ mt: 1 }}>
               {serverError && <Alert severity="error">{serverError}</Alert>}
               <TextField label="Title" {...text('title')} />
-              <TextField select label="Department" {...text('departmentId')}>
-                <MenuItem value="">No specific department</MenuItem>
-                {(departments.data ?? []).map((d) => (
-                  <MenuItem key={d.id} value={d.id}>
-                    {d.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+              <Stack direction="row" spacing={1} alignItems="flex-start">
+                <TextField select label="Department" {...text('departmentId')}>
+                  <MenuItem value="">No specific department</MenuItem>
+                  {(departments.data ?? []).map((d) => (
+                    <MenuItem key={d.id} value={d.id}>
+                      {d.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+                <Tooltip title="Add department" arrow>
+                  <IconButton
+                    color="primary"
+                    sx={{ mt: 0.5 }}
+                    onClick={() => {
+                      setDeptName('');
+                      setDeptCode('');
+                      setDeptError(null);
+                      setAddDeptOpen(true);
+                    }}
+                  >
+                    <AddIcon />
+                  </IconButton>
+                </Tooltip>
+              </Stack>
               <TextField label="Overview" multiline minRows={2} {...text('description')} />
               <TextField
                 label="Must have the following skills"
@@ -212,13 +235,6 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
                 multiline
                 minRows={2}
                 {...text('goodToKnow')}
-              />
-              <TextField
-                label="Rounds of interview"
-                placeholder="e.g. Screening → Technical → HR"
-                multiline
-                minRows={2}
-                {...text('roundsOfInterview')}
               />
               <TextField
                 label="Preferred candidate / plus points"
@@ -244,6 +260,54 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
           </DialogActions>
         </form>
       )}
+
+      {/* Inline create-department dialog */}
+      <Dialog open={addDeptOpen} onClose={() => setAddDeptOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle>Add department</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            {deptError && <Alert severity="error">{deptError}</Alert>}
+            <TextField
+              label="Name"
+              value={deptName}
+              onChange={(e) => setDeptName(e.target.value)}
+              fullWidth
+              autoFocus
+            />
+            <TextField
+              label="Code"
+              value={deptCode}
+              onChange={(e) => setDeptCode(e.target.value.toUpperCase())}
+              placeholder="e.g. ENG"
+              fullWidth
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setAddDeptOpen(false)} color="inherit">
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            disabled={createDepartment.isPending || !deptName.trim() || !deptCode.trim()}
+            onClick={async () => {
+              setDeptError(null);
+              try {
+                const created = await createDepartment.mutateAsync({
+                  name: deptName.trim(),
+                  code: deptCode.trim(),
+                });
+                formik.setFieldValue('departmentId', created.id);
+                setAddDeptOpen(false);
+              } catch (err) {
+                setDeptError(errorMessage(err, 'Could not create department'));
+              }
+            }}
+          >
+            {createDepartment.isPending ? 'Adding…' : 'Add'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Dialog>
   );
 }
