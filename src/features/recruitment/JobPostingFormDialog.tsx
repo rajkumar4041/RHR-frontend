@@ -3,15 +3,23 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import {
   Alert,
+  AlertTitle,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  MenuItem,
   Stack,
   TextField,
+  Typography,
 } from '@mui/material';
+import NotificationsActiveIcon from '@mui/icons-material/NotificationsActiveOutlined';
+import { useNavigate } from 'react-router-dom';
 import { useCreateJobPosting } from './recruitmentApi';
+import { useDepartments } from '@/features/employees/employeeApi';
+import { useCompanySettings, useSetReferralNotifications } from '@/features/settings/settingsApi';
+import { useHasAnyRole } from '@/features/auth/useRoles';
 import type { JobPostingPayload } from '@/types/recruitment';
 import { errorMessage } from '@/lib/axios';
 
@@ -28,12 +36,26 @@ const schema = Yup.object({
 
 export function JobPostingFormDialog({ open, onClose }: Props) {
   const create = useCreateJobPosting();
+  const departments = useDepartments();
+  const settings = useCompanySettings();
+  const setNotifications = useSetReferralNotifications();
+  const hasAnyRole = useHasAnyRole();
+  const navigate = useNavigate();
+
+  const canManageNotifications = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'RECRUITER');
+  const canOpenConfiguration = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER');
+  const notificationsEnabled = settings.data?.referralNotificationsEnabled ?? false;
+
   const [serverError, setServerError] = useState<string | null>(null);
+  // After posting with notifications off, we show a one-time hint instead of closing.
+  const [postedHint, setPostedHint] = useState(false);
+  const [justEnabled, setJustEnabled] = useState(false);
 
   const formik = useFormik({
     enableReinitialize: true,
     initialValues: {
       title: '',
+      departmentId: '',
       description: '',
       openings: 1,
     },
@@ -42,13 +64,18 @@ export function JobPostingFormDialog({ open, onClose }: Props) {
       setServerError(null);
       const payload: JobPostingPayload = {
         title: values.title.trim(),
+        departmentId: values.departmentId || null,
         description: values.description.trim() || null,
         openings: Number(values.openings),
       };
       try {
         await create.mutateAsync(payload);
         formik.resetForm();
-        onClose();
+        if (notificationsEnabled) {
+          onClose();
+        } else {
+          setPostedHint(true);
+        }
       } catch (err) {
         setServerError(errorMessage(err, 'Save failed'));
       }
@@ -65,27 +92,110 @@ export function JobPostingFormDialog({ open, onClose }: Props) {
     fullWidth: true,
   });
 
+  const close = () => {
+    setPostedHint(false);
+    setJustEnabled(false);
+    setServerError(null);
+    onClose();
+  };
+
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <form onSubmit={formik.handleSubmit} noValidate>
-        <DialogTitle>Post a job</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2.5} sx={{ mt: 1 }}>
-            {serverError && <Alert severity="error">{serverError}</Alert>}
-            <TextField label="Title" {...text('title')} />
-            <TextField label="Description" multiline minRows={3} {...text('description')} />
-            <TextField label="Openings" type="number" inputProps={{ min: 1 }} {...text('openings')} />
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={onClose} color="inherit">
-            Cancel
-          </Button>
-          <Button type="submit" variant="contained" disabled={formik.isSubmitting}>
-            {formik.isSubmitting ? 'Saving…' : 'Post job'}
-          </Button>
-        </DialogActions>
-      </form>
+    <Dialog open={open} onClose={close} maxWidth="sm" fullWidth>
+      {postedHint ? (
+        <>
+          <DialogTitle>Job posted</DialogTitle>
+          <DialogContent>
+            <Stack spacing={2} sx={{ mt: 1 }}>
+              <Alert severity="success">Your job posting is live.</Alert>
+              {justEnabled ? (
+                <Alert severity="info" icon={<NotificationsActiveIcon />}>
+                  New-opening notifications are now on. From now on, posting a job will notify every
+                  employee so they can refer candidates.
+                </Alert>
+              ) : canManageNotifications ? (
+                <Alert severity="info" icon={<NotificationsActiveIcon />}>
+                  <AlertTitle>Employees weren't notified</AlertTitle>
+                  You can send a notification to all employees about new openings by enabling this
+                  option. You can also manage it later in <strong>Profile → Configuration</strong>.
+                </Alert>
+              ) : (
+                <Alert severity="info" icon={<NotificationsActiveIcon />}>
+                  <AlertTitle>Employees weren't notified</AlertTitle>
+                  Notifying all employees about new openings is turned off. Ask a{' '}
+                  <strong>Company Admin, HR Manager or Recruiter</strong> to enable it in{' '}
+                  <strong>Profile → Configuration</strong>.
+                </Alert>
+              )}
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            {canManageNotifications && !justEnabled && (
+              <>
+                {canOpenConfiguration && (
+                  <Button
+                    onClick={() => {
+                      close();
+                      navigate('/profile?tab=configuration');
+                    }}
+                    color="inherit"
+                  >
+                    Open configuration
+                  </Button>
+                )}
+                <Button
+                  variant="contained"
+                  startIcon={<NotificationsActiveIcon />}
+                  disabled={setNotifications.isPending}
+                  onClick={async () => {
+                    await setNotifications.mutateAsync(true);
+                    setJustEnabled(true);
+                  }}
+                >
+                  {setNotifications.isPending ? 'Enabling…' : 'Enable notifications'}
+                </Button>
+              </>
+            )}
+            {(justEnabled || !canManageNotifications) && (
+              <Button variant="contained" onClick={close}>
+                Done
+              </Button>
+            )}
+          </DialogActions>
+        </>
+      ) : (
+        <form onSubmit={formik.handleSubmit} noValidate>
+          <DialogTitle>Post a job</DialogTitle>
+          <DialogContent>
+            <Stack spacing={2.5} sx={{ mt: 1 }}>
+              {serverError && <Alert severity="error">{serverError}</Alert>}
+              <TextField label="Title" {...text('title')} />
+              <TextField select label="Department" {...text('departmentId')}>
+                <MenuItem value="">No specific department</MenuItem>
+                {(departments.data ?? []).map((d) => (
+                  <MenuItem key={d.id} value={d.id}>
+                    {d.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField label="Description" multiline minRows={3} {...text('description')} />
+              <TextField label="Openings" type="number" inputProps={{ min: 1 }} {...text('openings')} />
+              {!notificationsEnabled && (
+                <Typography variant="caption" color="text.secondary">
+                  New-opening notifications are off — employees won't be alerted about this posting.
+                </Typography>
+              )}
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            <Button onClick={close} color="inherit">
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={formik.isSubmitting}>
+              {formik.isSubmitting ? 'Saving…' : 'Post job'}
+            </Button>
+          </DialogActions>
+        </form>
+      )}
     </Dialog>
   );
 }

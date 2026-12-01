@@ -12,6 +12,7 @@ import CreditCardIcon from '@mui/icons-material/CreditCardOutlined';
 import BarChartIcon from '@mui/icons-material/BarChartOutlined';
 import ShieldIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import FolderIcon from '@mui/icons-material/FolderCopyOutlined';
+import GroupAddIcon from '@mui/icons-material/GroupAddOutlined';
 import type { SvgIconComponent } from '@mui/icons-material';
 
 export interface NavItem {
@@ -34,6 +35,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Leave', to: '/leave', icon: EventNoteIcon },
   { label: 'Payroll', to: '/payroll', icon: PaymentsIcon },
   { label: 'Recruitment', to: '/recruitment', icon: WorkIcon, roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'RECRUITER'] },
+  { label: 'Refer', to: '/refer', icon: GroupAddIcon },
   { label: 'Performance', to: '/performance', icon: TrendingUpIcon },
   { label: 'Expenses', to: '/expense', icon: ReceiptIcon },
   { label: 'Assets', to: '/assets', icon: DevicesIcon },

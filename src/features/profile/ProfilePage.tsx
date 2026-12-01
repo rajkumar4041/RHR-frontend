@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Avatar,
   Box,
@@ -72,6 +73,17 @@ export function ProfilePage() {
   const canConfigure = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER');
   const tabs = ['About', 'Two-factor', 'Change password', ...(canConfigure ? ['Configuration'] : [])];
   const [tab, setTab] = useState(0);
+  const [searchParams] = useSearchParams();
+
+  // Deep-link support, e.g. /profile?tab=configuration.
+  useEffect(() => {
+    const requested = searchParams.get('tab');
+    if (!requested) return;
+    const idx = tabs.findIndex((t) => t.toLowerCase().replace(/[^a-z]/g, '') === requested.toLowerCase());
+    if (idx >= 0) setTab(idx);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   const active = tabs[tab] ?? 'About';
 
   return (

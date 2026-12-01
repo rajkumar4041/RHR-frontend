@@ -15,6 +15,7 @@ export interface JobPosting {
   id: string;
   title: string;
   departmentId: string | null;
+  departmentName: string | null;
   description: string | null;
   openings: number;
   status: JobStatus;
@@ -22,8 +23,45 @@ export interface JobPosting {
 
 export interface JobPostingPayload {
   title: string;
+  departmentId?: string | null;
   description?: string | null;
   openings: number;
+}
+
+export const REFERRAL_STATUSES = [
+  'SUBMITTED',
+  'IN_REVIEW',
+  'SHORTLISTED',
+  'REJECTED',
+  'HIRED',
+] as const;
+export type ReferralStatus = (typeof REFERRAL_STATUSES)[number];
+
+export interface ReferralPosition {
+  jobPostingId: string;
+  title: string;
+  departmentName: string | null;
+  openings: number;
+  referralCount: number;
+}
+
+export interface Referral {
+  id: string;
+  jobPostingId: string;
+  jobTitle: string;
+  departmentName: string | null;
+  referredByUserId: string;
+  referrerName: string;
+  candidateName: string;
+  candidateEmail: string | null;
+  candidatePhone: string | null;
+  relationship: string | null;
+  yearsExperience: number | null;
+  notes: string | null;
+  hasResume: boolean;
+  resumeName: string | null;
+  status: ReferralStatus;
+  createdAt: string;
 }
 
 export interface Candidate {

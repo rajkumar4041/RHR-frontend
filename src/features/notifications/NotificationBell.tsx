@@ -13,9 +13,11 @@ import {
   Typography,
 } from '@mui/material';
 import NotificationsIcon from '@mui/icons-material/NotificationsNoneOutlined';
+import { useNavigate } from 'react-router-dom';
 import { useMarkAllRead, useMarkRead, useNotifications, useUnreadCount } from './notificationApi';
 
 export function NotificationBell() {
+  const navigate = useNavigate();
   const [anchor, setAnchor] = useState<null | HTMLElement>(null);
   const { data: unread } = useUnreadCount();
   const { data } = useNotifications();
@@ -60,7 +62,13 @@ export function NotificationBell() {
             {items.map((n) => (
               <ListItemButton
                 key={n.id}
-                onClick={() => !n.read && markRead.mutate(n.id)}
+                onClick={() => {
+                  if (!n.read) markRead.mutate(n.id);
+                  if (n.link) {
+                    setAnchor(null);
+                    navigate(n.link);
+                  }
+                }}
                 sx={{ bgcolor: n.read ? 'transparent' : 'action.hover', alignItems: 'flex-start' }}
               >
                 <ListItemText

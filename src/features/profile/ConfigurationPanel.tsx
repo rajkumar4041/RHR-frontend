@@ -280,6 +280,38 @@ export function ConfigurationPanel() {
         </Stack>
       </Paper>
 
+      {/* Recruitment */}
+      <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', p: 3 }}>
+        <Stack spacing={2}>
+          <Typography variant="h6">Recruitment</Typography>
+          <Divider />
+          {isLoading || !settings ? (
+            <CircularProgress size={22} />
+          ) : (
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={settings.referralNotificationsEnabled}
+                  disabled={!canEdit || updateSettings.isPending}
+                  onChange={(e) => saveSettings({ referralNotificationsEnabled: e.target.checked })}
+                />
+              }
+              label={
+                <Stack>
+                  <Typography variant="body2" fontWeight={600}>
+                    Notify all employees of new openings
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    When a job is posted, every employee gets an in-app notification so they can refer
+                    someone from the Refer tab.
+                  </Typography>
+                </Stack>
+              }
+            />
+          )}
+        </Stack>
+      </Paper>
+
       {/* Branding */}
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', p: 3 }}>
         <Stack spacing={2.5}>

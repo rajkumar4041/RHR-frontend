@@ -147,12 +147,20 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
             </Typography>
           )}
           {children}
-          <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center" sx={{ mt: 2.5 }}>
-            <HelpIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+          <Stack spacing={0.5} alignItems="center" sx={{ mt: 2.5 }}>
+            <Stack direction="row" spacing={0.5} alignItems="center">
+              <HelpIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+              <Typography variant="caption" color="text.secondary">
+                Need help?{' '}
+                <Link href="mailto:rhrplatform@gmail.com?subject=RHR%20Help%20%26%20support" underline="hover">
+                  Contact support
+                </Link>
+              </Typography>
+            </Stack>
             <Typography variant="caption" color="text.secondary">
-              Need help?{' '}
-              <Link href="mailto:rhrplatform@gmail.com?subject=RHR%20Help%20%26%20support" underline="hover">
-                Contact support
+              Support mail:{' '}
+              <Link href="mailto:rhrplatform@gmail.com" underline="hover">
+                rhrplatform@gmail.com
               </Link>
             </Typography>
           </Stack>

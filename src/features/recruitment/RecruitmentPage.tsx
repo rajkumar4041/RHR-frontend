@@ -35,7 +35,7 @@ const STATUS_COLOR: Record<JobStatus, 'success' | 'default'> = {
 
 export function RecruitmentPage() {
   const hasAnyRole = useHasAnyRole();
-  const canWrite = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER');
+  const canWrite = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'RECRUITER');
 
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
@@ -120,6 +120,7 @@ export function RecruitmentPage() {
                 <TableHead>
                   <TableRow>
                     <TableCell>Title</TableCell>
+                    <TableCell>Department</TableCell>
                     <TableCell align="right">Openings</TableCell>
                     <TableCell>Status</TableCell>
                     {canWrite && <TableCell align="right">Actions</TableCell>}
@@ -129,6 +130,7 @@ export function RecruitmentPage() {
                   {data.content.map((job) => (
                     <TableRow key={job.id} hover>
                       <TableCell>{job.title}</TableCell>
+                      <TableCell>{job.departmentName ?? '—'}</TableCell>
                       <TableCell align="right">{job.openings}</TableCell>
                       <TableCell>
                         <Chip
