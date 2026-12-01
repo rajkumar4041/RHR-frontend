@@ -11,6 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useAuthStore } from '@/stores/authStore';
+import { useHasAnyRole } from '@/features/auth/useRoles';
 import { TwoFactorPanel } from './TwoFactorPanel';
 import { ChangePasswordPanel } from './ChangePasswordPanel';
 import { ConfigurationPanel } from './ConfigurationPanel';
@@ -65,10 +66,13 @@ function AboutPanel() {
   );
 }
 
-const TABS = ['About', 'Two-factor', 'Change password', 'Configuration'];
-
 export function ProfilePage() {
+  const hasAnyRole = useHasAnyRole();
+  // Company configuration is only for admins / HR managers.
+  const canConfigure = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER');
+  const tabs = ['About', 'Two-factor', 'Change password', ...(canConfigure ? ['Configuration'] : [])];
   const [tab, setTab] = useState(0);
+  const active = tabs[tab] ?? 'About';
 
   return (
     <Stack spacing={3}>
@@ -78,16 +82,16 @@ export function ProfilePage() {
       </Box>
 
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <Tab key={t} label={t} />
         ))}
       </Tabs>
 
       <Box>
-        {tab === 0 && <AboutPanel />}
-        {tab === 1 && <TwoFactorPanel />}
-        {tab === 2 && <ChangePasswordPanel />}
-        {tab === 3 && <ConfigurationPanel />}
+        {active === 'About' && <AboutPanel />}
+        {active === 'Two-factor' && <TwoFactorPanel />}
+        {active === 'Change password' && <ChangePasswordPanel />}
+        {active === 'Configuration' && <ConfigurationPanel />}
       </Box>
     </Stack>
   );

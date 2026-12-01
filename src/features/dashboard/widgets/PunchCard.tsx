@@ -1,4 +1,4 @@
-import { Box, Button, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Paper, Stack, Typography, useTheme } from '@mui/material';
 import FingerprintIcon from '@mui/icons-material/Fingerprint';
 import { useMyDay, usePunch } from '@/features/attendance/attendanceApi';
 import type { HomeData } from '../dashboardApi';
@@ -9,6 +9,7 @@ function time(iso?: string | null): string {
 
 /** Home punch widget — supports multiple punch in/out through the day. */
 export function PunchCard({ home }: { home?: HomeData }) {
+  const theme = useTheme();
   const canPunch = Boolean(home?.employeeId);
   const { data } = useMyDay();
   const punch = usePunch();
@@ -58,7 +59,11 @@ export function PunchCard({ home }: { home?: HomeData }) {
             disableElevation
             disabled={punch.isPending}
             onClick={() => punch.mutate()}
-            sx={onTheClock ? undefined : { background: 'linear-gradient(135deg, #1e1b4b, #4f46e5)' }}
+            sx={
+              onTheClock
+                ? undefined
+                : { background: `linear-gradient(135deg, ${theme.palette.primary.dark}, ${theme.palette.primary.main})` }
+            }
           >
             {punch.isPending ? 'Saving…' : onTheClock ? 'Punch out' : 'Punch in'}
           </Button>

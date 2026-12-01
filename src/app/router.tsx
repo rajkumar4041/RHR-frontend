@@ -4,6 +4,7 @@ import { RegisterCompanyPage } from '@/features/auth/RegisterCompanyPage';
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { RoleRoute } from '@/components/RoleRoute';
 import { AppLayout } from '@/app/layout/AppLayout';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { EmployeesPage } from '@/features/employees/EmployeesPage';
@@ -43,19 +44,47 @@ export function AppRouter() {
         <Route path="/attendance" element={<AttendancePage />} />
         <Route path="/leave" element={<LeavePage />} />
         <Route path="/payroll" element={<PayrollPage />} />
-        <Route path="/recruitment" element={<RecruitmentPage />} />
+        <Route
+          path="/recruitment"
+          element={
+            <RoleRoute roles={['COMPANY_ADMIN', 'HR_MANAGER', 'RECRUITER']}>
+              <RecruitmentPage />
+            </RoleRoute>
+          }
+        />
         <Route path="/performance" element={<PerformancePage />} />
         <Route path="/expense" element={<ExpensePage />} />
         <Route path="/assets" element={<AssetPage />} />
         <Route path="/helpdesk" element={<HelpdeskPage />} />
-        <Route path="/billing" element={<BillingPage />} />
-        <Route path="/platform" element={<PlatformDashboardPage />} />
-        <Route path="/platform/companies" element={<PlatformCompaniesPage />} />
-        <Route path="/platform/billing" element={<PlatformBillingPage />} />
-        <Route path="/platform/support" element={<PlatformSupportPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
+        <Route
+          path="/billing"
+          element={
+            <RoleRoute roles={['COMPANY_ADMIN', 'FINANCE_MANAGER']}>
+              <BillingPage />
+            </RoleRoute>
+          }
+        />
+        <Route path="/platform" element={<RoleRoute roles={['SUPER_ADMIN']}><PlatformDashboardPage /></RoleRoute>} />
+        <Route path="/platform/companies" element={<RoleRoute roles={['SUPER_ADMIN']}><PlatformCompaniesPage /></RoleRoute>} />
+        <Route path="/platform/billing" element={<RoleRoute roles={['SUPER_ADMIN']}><PlatformBillingPage /></RoleRoute>} />
+        <Route path="/platform/support" element={<RoleRoute roles={['SUPER_ADMIN']}><PlatformSupportPage /></RoleRoute>} />
+        <Route
+          path="/reports"
+          element={
+            <RoleRoute roles={['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'FINANCE_MANAGER', 'DEPARTMENT_MANAGER']}>
+              <ReportsPage />
+            </RoleRoute>
+          }
+        />
         <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/roles-access" element={<RolesAccessPage />} />
+        <Route
+          path="/roles-access"
+          element={
+            <RoleRoute roles={['COMPANY_ADMIN', 'HR_MANAGER', 'DEPARTMENT_MANAGER', 'TEAM_LEADER']}>
+              <RolesAccessPage />
+            </RoleRoute>
+          }
+        />
         <Route path="/security" element={<Navigate to="/profile" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

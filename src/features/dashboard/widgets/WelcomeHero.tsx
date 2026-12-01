@@ -1,4 +1,4 @@
-import { Box, Button, Chip, Stack, Typography } from '@mui/material';
+import { Box, Button, Chip, Stack, Typography, useTheme } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForwardRounded';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
@@ -13,6 +13,7 @@ function greeting(): string {
 
 export function WelcomeHero({ home }: { home?: HomeData }) {
   const navigate = useNavigate();
+  const theme = useTheme();
   const user = useAuthStore((s) => s.user);
   const pending = home?.pendingLeaveApprovals ?? 0;
 
@@ -27,7 +28,7 @@ export function WelcomeHero({ home }: { home?: HomeData }) {
         px: { xs: 2.5, md: 3 },
         py: { xs: 2, md: 2 },
         color: '#fff',
-        background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4f46e5 100%)',
+        background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
         position: 'relative',
         overflow: 'hidden',
       }}

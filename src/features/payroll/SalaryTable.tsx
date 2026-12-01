@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   CircularProgress,
+  MenuItem,
   Paper,
   Stack,
   Table,
@@ -38,9 +39,19 @@ function toCsv(rows: SalaryRow[]): string {
 export function SalaryTable() {
   const { data, isLoading } = useAllSalaries();
   const [q, setQ] = useState('');
+  const [period, setPeriod] = useState<'MONTHLY' | 'YEARLY'>('MONTHLY');
 
   const rows = useMemo(() => {
-    const all = data ?? [];
+    const mult = period === 'YEARLY' ? 12 : 1;
+    const all = (data ?? []).map((r) => ({
+      ...r,
+      basic: r.basic * mult,
+      hra: r.hra * mult,
+      allowances: r.allowances * mult,
+      deductions: r.deductions * mult,
+      gross: r.gross * mult,
+      net: r.net * mult,
+    }));
     const term = q.trim().toLowerCase();
     if (!term) return all;
     return all.filter(
@@ -49,14 +60,14 @@ export function SalaryTable() {
         r.employeeCode?.toLowerCase().includes(term) ||
         r.email?.toLowerCase().includes(term),
     );
-  }, [data, q]);
+  }, [data, q, period]);
 
   const download = () => {
     const blob = new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `employee-salaries-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `employee-salaries-${period.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -76,6 +87,17 @@ export function SalaryTable() {
           All employee salaries
         </Typography>
         <Stack direction="row" spacing={1.5}>
+          <TextField
+            select
+            size="small"
+            label="Period"
+            value={period}
+            onChange={(e) => setPeriod(e.target.value as 'MONTHLY' | 'YEARLY')}
+            sx={{ minWidth: 120 }}
+          >
+            <MenuItem value="MONTHLY">Monthly</MenuItem>
+            <MenuItem value="YEARLY">Yearly</MenuItem>
+          </TextField>
           <TextField
             size="small"
             placeholder="Filter by name, code or email"

@@ -65,9 +65,22 @@ function monthLabel(month: number): string {
 
 /** Routes employees to their self-salary view; admins/payroll see the management table. */
 export function PayrollPage() {
-  const canManage = useHasAnyRole()('COMPANY_ADMIN', 'PAYROLL_MANAGER', 'FINANCE_MANAGER');
+  const hasAnyRole = useHasAnyRole();
+  const canManage = hasAnyRole('COMPANY_ADMIN', 'PAYROLL_MANAGER', 'FINANCE_MANAGER');
+  // HR can view everyone's salary (read-only) alongside their own.
+  const canViewAllSalaries = hasAnyRole('HR_MANAGER', 'HR_EXECUTIVE');
+
+  const content = canManage ? (
+    <AdminPayroll />
+  ) : (
+    <Stack spacing={3}>
+      <MyPayroll />
+      {canViewAllSalaries && <SalaryTable />}
+    </Stack>
+  );
+
   // Salary is sensitive — blur it until the viewer explicitly previews it.
-  return <BlurGuard hint="Salary details are hidden — click to view">{canManage ? <AdminPayroll /> : <MyPayroll />}</BlurGuard>;
+  return <BlurGuard hint="Salary details are hidden — click to view">{content}</BlurGuard>;
 }
 
 function AdminPayroll() {

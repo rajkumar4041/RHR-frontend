@@ -69,6 +69,12 @@ export function AppLayout() {
   const roles = user?.roles ?? [];
   // Employees raise queries via the Helpdesk; everyone else uses Help & support.
   const isEmployeeOnly = roles.length > 0 && roles.every((r) => r === 'EMPLOYEE');
+  const openHelp = () => {
+    setAnchorEl(null);
+    setMobileOpen(false);
+    if (isEmployeeOnly) navigate('/helpdesk');
+    else setSupportOpen(true);
+  };
   const nav = visibleNav(roles);
   // Active item = longest matching path, so /platform/companies highlights Companies, not Home.
   const activeTo = nav
@@ -124,6 +130,12 @@ export function AppLayout() {
             </ListItemButton>
           );
         })}
+        <ListItemButton onClick={openHelp} sx={{ mb: 0.5 }}>
+          <ListItemIcon sx={{ minWidth: 38 }}>
+            <HelpIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Help &amp; support" primaryTypographyProps={{ fontWeight: 600, variant: 'body2' }} />
+        </ListItemButton>
       </List>
       <Divider />
       {/* User card at the bottom of the sidebar */}
@@ -181,6 +193,11 @@ export function AppLayout() {
           <Typography variant="h6" fontWeight={700} sx={{ flexGrow: 1 }}>
             {pageTitle}
           </Typography>
+          <Tooltip title="Help &amp; support">
+            <IconButton onClick={openHelp}>
+              <HelpIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
           <Tooltip title={mode === 'light' ? 'Dark mode' : 'Light mode'}>
             <IconButton onClick={toggleMode}>
               {mode === 'light' ? <DarkModeIcon fontSize="small" /> : <LightModeIcon fontSize="small" />}
@@ -223,18 +240,6 @@ export function AppLayout() {
             <PersonIcon fontSize="small" />
           </ListItemIcon>
           Profile
-        </MenuItem>
-        <MenuItem
-          onClick={() => {
-            setAnchorEl(null);
-            if (isEmployeeOnly) navigate('/helpdesk');
-            else setSupportOpen(true);
-          }}
-        >
-          <ListItemIcon>
-            <HelpIcon fontSize="small" />
-          </ListItemIcon>
-          Help &amp; support
         </MenuItem>
         <MenuItem onClick={handleLogout}>
           <ListItemIcon>

@@ -20,25 +20,21 @@ interface AuthShellProps {
 const FEATURES = [
   {
     icon: BoltIcon,
-    color: 'primary.main',
     title: 'All-in-one HR',
     desc: 'Attendance, leave, payroll, recruitment and more — one connected platform.',
   },
   {
     icon: ShieldIcon,
-    color: 'success.main',
     title: 'Secure by design',
     desc: 'Multi-company isolation, granular roles and two-factor authentication.',
   },
   {
     icon: DevicesIcon,
-    color: 'secondary.main',
     title: 'Employee self-service',
     desc: 'Punch in, apply for leave and view payslips from any device.',
   },
   {
     icon: TrendingUpIcon,
-    color: 'warning.main',
     title: 'Built to scale',
     desc: 'From a handful of people to thousands, without changing tools.',
   },
@@ -110,7 +106,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
               const Icon = f.icon;
               return (
                 <Stack key={f.title} direction="row" spacing={2}>
-                  <Icon sx={{ color: f.color, mt: 0.25 }} />
+                  <Icon sx={{ color: 'primary.main', mt: 0.25 }} />
                   <Box>
                     <Typography variant="subtitle1" fontWeight={700}>
                       {f.title}

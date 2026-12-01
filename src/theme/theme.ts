@@ -4,12 +4,16 @@ import { createTheme, type Theme } from '@mui/material/styles';
  * RHR theme in the modern MUI-dashboard style. Supports light & dark modes;
  * calm surfaces, soft rounded corners, restrained indigo accent.
  */
-export function getTheme(mode: 'light' | 'dark'): Theme {
+export function getTheme(mode: 'light' | 'dark', primaryColor?: string | null): Theme {
   const isLight = mode === 'light';
+  // A company theme colour overrides the default indigo; MUI derives dark/light shades.
+  const primary = primaryColor
+    ? { main: primaryColor }
+    : { main: '#4f46e5', dark: '#4338ca', light: '#6366f1' };
   return createTheme({
     palette: {
       mode,
-      primary: { main: '#4f46e5', dark: '#4338ca', light: '#6366f1' },
+      primary,
       secondary: { main: '#0ea5e9' },
       success: { main: '#16a34a' },
       warning: { main: '#d97706' },

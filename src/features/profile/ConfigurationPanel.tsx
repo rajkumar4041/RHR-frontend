@@ -22,6 +22,7 @@ import {
   useClearBrandingImage,
   brandingImageUrl,
   type BrandingKind,
+  type BrandingMeta,
 } from '@/features/branding/brandingApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
 import { useAuthStore } from '@/stores/authStore';
@@ -142,6 +143,33 @@ export function ConfigurationPanel() {
 
   const mode = branding?.loginBgMode ?? 'DEFAULT';
 
+  // Every meta save must carry the full set (the backend replaces all fields).
+  const saveMeta = (patch: Partial<BrandingMeta>) =>
+    updateMeta.mutate({
+      loginBgMode: branding?.loginBgMode ?? 'DEFAULT',
+      loginBgColor: branding?.loginBgColor,
+      themeColor: branding?.themeColor,
+      printHeaderLeft: branding?.printHeaderLeft,
+      printHeaderCenter: branding?.printHeaderCenter,
+      printHeaderRight: branding?.printHeaderRight,
+      printFooterLeft: branding?.printFooterLeft,
+      printFooterCenter: branding?.printFooterCenter,
+      printFooterRight: branding?.printFooterRight,
+      ...patch,
+    });
+
+  // Colour pickers fire continuously while dragging — debounce the save.
+  const metaTimer = useRef<ReturnType<typeof setTimeout>>();
+  const saveMetaDebounced = (patch: Partial<BrandingMeta>) => {
+    clearTimeout(metaTimer.current);
+    metaTimer.current = setTimeout(() => saveMeta(patch), 300);
+  };
+  const [themeColorLocal, setThemeColorLocal] = useState<string | null>(null);
+  const [bgColorLocal, setBgColorLocal] = useState<string | null>(null);
+  const themeColor = themeColorLocal ?? branding?.themeColor ?? '#4f46e5';
+  const bgColor = bgColorLocal ?? branding?.loginBgColor ?? '#f3f4f6';
+
+
   return (
     <Stack spacing={2.5} sx={{ maxWidth: 680 }}>
       {error && <Alert severity="error">{error}</Alert>}
@@ -237,6 +265,38 @@ export function ConfigurationPanel() {
           <ImageUploader label="Login background image" kind="login-bg" hasImage={!!branding?.hasLoginBgImage} slug={slug} canEdit={canEdit} />
 
           <Divider />
+          {/* Theme colour */}
+          <Stack direction="row" spacing={2} alignItems="center">
+            <TextField
+              type="color"
+              size="small"
+              label="Theme colour"
+              value={themeColor}
+              disabled={!canEdit}
+              onChange={(e) => {
+                setThemeColorLocal(e.target.value);
+                saveMetaDebounced({ themeColor: e.target.value });
+              }}
+              sx={{ width: 120 }}
+            />
+            <Typography variant="caption" color="text.secondary">
+              Applied as the primary accent across the app for your company.
+            </Typography>
+            {branding?.themeColor && canEdit && (
+              <Button
+                size="small"
+                onClick={() => {
+                  setThemeColorLocal(null);
+                  saveMeta({ themeColor: null });
+                }}
+              >
+                Reset
+              </Button>
+            )}
+          </Stack>
+
+          <Divider />
+          {/* Login background */}
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
             <TextField
               select
@@ -244,9 +304,7 @@ export function ConfigurationPanel() {
               label="Login background"
               value={mode}
               disabled={!canEdit}
-              onChange={(e) =>
-                updateMeta.mutate({ loginBgMode: e.target.value, loginBgColor: branding?.loginBgColor })
-              }
+              onChange={(e) => saveMeta({ loginBgMode: e.target.value })}
               sx={{ minWidth: 200 }}
             >
               <MenuItem value="DEFAULT">Default (RHR)</MenuItem>
@@ -258,13 +316,62 @@ export function ConfigurationPanel() {
                 type="color"
                 size="small"
                 label="Colour"
-                value={branding?.loginBgColor ?? '#f3f4f6'}
+                value={bgColor}
                 disabled={!canEdit}
-                onChange={(e) => updateMeta.mutate({ loginBgMode: 'COLOR', loginBgColor: e.target.value })}
+                onChange={(e) => {
+                  setBgColorLocal(e.target.value);
+                  saveMetaDebounced({ loginBgMode: 'COLOR', loginBgColor: e.target.value });
+                }}
                 sx={{ width: 100 }}
               />
             )}
           </Stack>
+        </Stack>
+      </Paper>
+
+      {/* Print (payslip header/footer) */}
+      <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', p: 3 }}>
+        <Stack spacing={2.5} key={branding ? 'loaded' : 'loading'}>
+          <Typography variant="h6">Print configuration</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Header &amp; footer for printed payslips — set left / centre / right text, or upload an
+            image instead. Leave blank to use the defaults.
+          </Typography>
+          <Divider />
+
+          {/* Header */}
+          <Typography variant="subtitle2">Header</Typography>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+            <TextField size="small" label="Left" fullWidth disabled={!canEdit}
+              defaultValue={branding?.printHeaderLeft ?? ''}
+              onBlur={(e) => saveMeta({ printHeaderLeft: e.target.value.trim() || null })} />
+            <TextField size="small" label="Centre" fullWidth disabled={!canEdit}
+              defaultValue={branding?.printHeaderCenter ?? ''}
+              onBlur={(e) => saveMeta({ printHeaderCenter: e.target.value.trim() || null })} />
+            <TextField size="small" label="Right" fullWidth disabled={!canEdit}
+              defaultValue={branding?.printHeaderRight ?? ''}
+              onBlur={(e) => saveMeta({ printHeaderRight: e.target.value.trim() || null })} />
+          </Stack>
+          <ImageUploader label="…or header image (overrides text)" kind="print-header"
+            hasImage={!!branding?.hasPrintHeaderImage} slug={slug} canEdit={canEdit} />
+
+          <Divider />
+
+          {/* Footer */}
+          <Typography variant="subtitle2">Footer</Typography>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+            <TextField size="small" label="Left" fullWidth disabled={!canEdit}
+              defaultValue={branding?.printFooterLeft ?? ''}
+              onBlur={(e) => saveMeta({ printFooterLeft: e.target.value.trim() || null })} />
+            <TextField size="small" label="Centre" fullWidth disabled={!canEdit}
+              defaultValue={branding?.printFooterCenter ?? ''}
+              onBlur={(e) => saveMeta({ printFooterCenter: e.target.value.trim() || null })} />
+            <TextField size="small" label="Right" fullWidth disabled={!canEdit}
+              defaultValue={branding?.printFooterRight ?? ''}
+              onBlur={(e) => saveMeta({ printFooterRight: e.target.value.trim() || null })} />
+          </Stack>
+          <ImageUploader label="…or footer image (overrides text)" kind="print-footer"
+            hasImage={!!branding?.hasPrintFooterImage} slug={slug} canEdit={canEdit} />
         </Stack>
       </Paper>
     </Stack>

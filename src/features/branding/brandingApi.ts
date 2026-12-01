@@ -4,7 +4,7 @@ import type { ApiResponse } from '@/types/api';
 
 const API_BASE = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api`;
 
-export type BrandingKind = 'logo' | 'favicon' | 'login-bg';
+export type BrandingKind = 'logo' | 'favicon' | 'login-bg' | 'print-header' | 'print-footer';
 
 /**
  * The company slug implied by the current URL — a subdomain such as
@@ -38,21 +38,37 @@ export function brandingImageUrl(slug: string, kind: BrandingKind, version?: str
 export interface Branding {
   loginBgMode: 'DEFAULT' | 'IMAGE' | 'COLOR';
   loginBgColor: string | null;
+  themeColor: string | null;
+  printHeaderLeft: string | null;
+  printHeaderCenter: string | null;
+  printHeaderRight: string | null;
+  printFooterLeft: string | null;
+  printFooterCenter: string | null;
+  printFooterRight: string | null;
   hasLogo: boolean;
   hasFavicon: boolean;
   hasLoginBgImage: boolean;
+  hasPrintHeaderImage: boolean;
+  hasPrintFooterImage: boolean;
 }
 
 export interface PublicBranding {
   companyName: string;
   loginBgMode: 'DEFAULT' | 'IMAGE' | 'COLOR';
   loginBgColor: string | null;
+  themeColor: string | null;
   hasLogo: boolean;
   hasFavicon: boolean;
   hasLoginBgImage: boolean;
 }
 
 const brandingKey = ['company', 'branding'] as const;
+
+/** Invalidate both the admin view and the public (theme/logo) branding so changes reflect instantly. */
+function invalidateBranding(qc: ReturnType<typeof useQueryClient>) {
+  qc.invalidateQueries({ queryKey: brandingKey });
+  qc.invalidateQueries({ queryKey: ['public', 'branding'] });
+}
 
 export function useBranding() {
   return useQuery({
@@ -61,12 +77,24 @@ export function useBranding() {
   });
 }
 
+export interface BrandingMeta {
+  loginBgMode: string;
+  loginBgColor?: string | null;
+  themeColor?: string | null;
+  printHeaderLeft?: string | null;
+  printHeaderCenter?: string | null;
+  printHeaderRight?: string | null;
+  printFooterLeft?: string | null;
+  printFooterCenter?: string | null;
+  printFooterRight?: string | null;
+}
+
 export function useUpdateBrandingMeta() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: { loginBgMode: string; loginBgColor?: string | null }) =>
+    mutationFn: async (payload: BrandingMeta) =>
       unwrap(await http.put<ApiResponse<Branding>>('/company/branding', payload)),
-    onSuccess: () => qc.invalidateQueries({ queryKey: brandingKey }),
+    onSuccess: () => invalidateBranding(qc),
   });
 }
 
@@ -78,7 +106,7 @@ export function useUploadBrandingImage() {
       form.append('file', file);
       return unwrap(await http.post<ApiResponse<Branding>>(`/company/branding/${kind}`, form));
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: brandingKey }),
+    onSuccess: () => invalidateBranding(qc),
   });
 }
 
@@ -87,7 +115,7 @@ export function useClearBrandingImage() {
   return useMutation({
     mutationFn: async (kind: BrandingKind) =>
       unwrap(await http.delete<ApiResponse<Branding>>(`/company/branding/${kind}`)),
-    onSuccess: () => qc.invalidateQueries({ queryKey: brandingKey }),
+    onSuccess: () => invalidateBranding(qc),
   });
 }
 
