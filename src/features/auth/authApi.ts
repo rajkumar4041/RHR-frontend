@@ -6,6 +6,8 @@ import type {
   CurrentUser,
   LoginPayload,
   LoginResult,
+  MfaEnableResult,
+  MfaMethod,
   MfaSetup,
   RegisterCompanyPayload,
   RegisterCompanyResponse,
@@ -41,11 +43,11 @@ export function useLogin() {
     mutationFn: async (payload: LoginPayload) => {
       const result = await login(payload);
       if (result.mfaRequired || !result.tokens) {
-        return { mfaRequired: true, mfaToken: result.mfaToken };
+        return { mfaRequired: true, mfaToken: result.mfaToken, mfaMethod: result.mfaMethod };
       }
       setTokens(result.tokens.accessToken, result.tokens.refreshToken);
       setUser(await fetchCurrentUser());
-      return { mfaRequired: false, mfaToken: null };
+      return { mfaRequired: false, mfaToken: null, mfaMethod: null };
     },
   });
 }
@@ -67,21 +69,33 @@ export function useVerifyMfa() {
 /** MFA enrolment management (authenticated user). */
 export function useMfaSetup() {
   return useMutation({
-    mutationFn: async () => unwrap(await http.post<ApiResponse<MfaSetup>>('/auth/mfa/setup', {})),
+    mutationFn: async (payload: { method: MfaMethod; password: string }) =>
+      unwrap(await http.post<ApiResponse<MfaSetup>>('/auth/mfa/setup', payload)),
   });
 }
 
 export function useEnableMfa() {
   return useMutation({
     mutationFn: async (code: string) =>
-      unwrap(await http.post<ApiResponse<{ enabled: boolean }>>('/auth/mfa/enable', { code })),
+      unwrap(await http.post<ApiResponse<MfaEnableResult>>('/auth/mfa/enable', { code })),
   });
 }
 
 export function useDisableMfa() {
   return useMutation({
-    mutationFn: async () =>
-      unwrap(await http.post<ApiResponse<{ enabled: boolean }>>('/auth/mfa/disable', {})),
+    mutationFn: async (password: string) =>
+      unwrap(await http.post<ApiResponse<{ enabled: boolean }>>('/auth/mfa/disable', { password })),
+  });
+}
+
+export function useRegenerateRecoveryCodes() {
+  return useMutation({
+    mutationFn: async (password: string) =>
+      unwrap(
+        await http.post<ApiResponse<{ recoveryCodes: string[] }>>('/auth/mfa/recovery-codes', {
+          password,
+        }),
+      ),
   });
 }
 
@@ -95,6 +109,33 @@ export function useRegisterCompany() {
       const user = await fetchCurrentUser();
       setUser(user);
       return user;
+    },
+  });
+}
+
+/** Change the signed-in user's password. */
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: async (payload: { currentPassword: string; newPassword: string }) => {
+      await http.post('/auth/change-password', payload);
+    },
+  });
+}
+
+/** Request a password-reset link. Always resolves (never reveals if the email exists). */
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: async (payload: { companySlug?: string; email: string }) => {
+      await http.post('/auth/forgot-password', payload);
+    },
+  });
+}
+
+/** Complete a password reset with the one-time token. */
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: async (payload: { token: string; newPassword: string }) => {
+      await http.post('/auth/reset-password', payload);
     },
   });
 }

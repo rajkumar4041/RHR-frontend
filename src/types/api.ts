@@ -32,6 +32,8 @@ export interface RegisterCompanyResponse {
   tokens: TokenResponse;
 }
 
+export type MfaMethod = 'TOTP' | 'EMAIL';
+
 export interface CurrentUser {
   userId: string;
   tenantId: string | null;
@@ -40,18 +42,27 @@ export interface CurrentUser {
   lastName: string;
   platformAdmin: boolean;
   mfaEnabled: boolean;
+  mfaMethod: MfaMethod | null;
   roles: string[];
 }
 
 export interface LoginResult {
   mfaRequired: boolean;
   mfaToken: string | null;
+  mfaMethod: MfaMethod | null;
   tokens: TokenResponse | null;
 }
 
 export interface MfaSetup {
-  secret: string;
-  otpAuthUri: string;
+  method: MfaMethod;
+  secret: string | null;
+  otpAuthUri: string | null;
+}
+
+export interface MfaEnableResult {
+  enabled: boolean;
+  method: MfaMethod;
+  recoveryCodes: string[];
 }
 
 export interface LoginPayload {

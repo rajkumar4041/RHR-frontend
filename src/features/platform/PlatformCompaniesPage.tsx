@@ -4,6 +4,8 @@ import {
   Button,
   Chip,
   CircularProgress,
+  Menu,
+  MenuItem,
   Paper,
   Stack,
   Table,
@@ -15,7 +17,8 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { usePlatformTenants, useSetTenantStatus } from './platformApi';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import { usePlatformTenants, useSetTenantStatus, type TenantStatus } from './platformApi';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import type { TenantSummary } from '@/types/platform';
 
@@ -26,12 +29,34 @@ const STATUS_COLOR: Record<string, 'success' | 'warning' | 'error' | 'default'> 
   CANCELLED: 'default',
 };
 
+const ALL_STATUSES: TenantStatus[] = ['TRIAL', 'ACTIVE', 'SUSPENDED', 'CANCELLED'];
+
+// What changing to each status means for the company, so the confirmation can say it plainly.
+const TRANSITION: Record<TenantStatus, { verb: string; detail: string; destructive: boolean }> = {
+  TRIAL: { verb: 'Move to trial', detail: 'Their subscription returns to trialing.', destructive: false },
+  ACTIVE: { verb: 'Activate', detail: 'Their subscription becomes active.', destructive: false },
+  SUSPENDED: {
+    verb: 'Suspend',
+    detail: 'Their users lose access until you reactivate them.',
+    destructive: true,
+  },
+  CANCELLED: {
+    verb: 'Cancel',
+    detail: 'Their subscription is cancelled and access ends.',
+    destructive: true,
+  },
+};
+
 export function PlatformCompaniesPage() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(20);
   const { data, isLoading } = usePlatformTenants(page, size);
   const setStatus = useSetTenantStatus();
-  const [toSuspend, setToSuspend] = useState<TenantSummary | null>(null);
+
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; tenant: TenantSummary } | null>(null);
+  const [pending, setPending] = useState<{ tenant: TenantSummary; status: TenantStatus } | null>(null);
+
+  const t = pending && TRANSITION[pending.status];
 
   return (
     <Stack spacing={3}>
@@ -56,7 +81,7 @@ export function PlatformCompaniesPage() {
                 <TableHead>
                   <TableRow>
                     <TableCell>Company</TableCell>
-                    <TableCell>Slug</TableCell>
+                    <TableCell>Email</TableCell>
                     <TableCell>Plan</TableCell>
                     <TableCell align="right">Employees</TableCell>
                     <TableCell>Status</TableCell>
@@ -65,41 +90,30 @@ export function PlatformCompaniesPage() {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {data.content.map((t) => (
-                    <TableRow key={t.id} hover>
-                      <TableCell>{t.companyName}</TableCell>
-                      <TableCell>{t.slug}</TableCell>
-                      <TableCell>{t.planCode ?? '—'}</TableCell>
-                      <TableCell align="right">{t.employeeCount}</TableCell>
+                  {data.content.map((row) => (
+                    <TableRow key={row.id} hover>
+                      <TableCell>{row.companyName}</TableCell>
+                      <TableCell>{row.email ?? '—'}</TableCell>
+                      <TableCell>{row.planCode ?? '—'}</TableCell>
+                      <TableCell align="right">{row.employeeCount}</TableCell>
                       <TableCell>
                         <Chip
                           size="small"
-                          label={t.status}
-                          color={STATUS_COLOR[t.status] ?? 'default'}
+                          label={row.status}
+                          color={STATUS_COLOR[row.status] ?? 'default'}
                           variant="outlined"
                         />
                       </TableCell>
-                      <TableCell>{new Date(t.createdAt).toLocaleDateString('en-IN')}</TableCell>
+                      <TableCell>{new Date(row.createdAt).toLocaleDateString('en-IN')}</TableCell>
                       <TableCell align="right">
-                        {t.status === 'SUSPENDED' ? (
-                          <Button
-                            size="small"
-                            color="success"
-                            disabled={setStatus.isPending}
-                            onClick={() => setStatus.mutate({ id: t.id, action: 'activate' })}
-                          >
-                            Activate
-                          </Button>
-                        ) : (
-                          <Button
-                            size="small"
-                            color="error"
-                            disabled={setStatus.isPending}
-                            onClick={() => setToSuspend(t)}
-                          >
-                            Suspend
-                          </Button>
-                        )}
+                        <Button
+                          size="small"
+                          endIcon={<KeyboardArrowDownIcon />}
+                          disabled={setStatus.isPending}
+                          onClick={(e) => setMenu({ anchor: e.currentTarget, tenant: row })}
+                        >
+                          Change status
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -122,16 +136,34 @@ export function PlatformCompaniesPage() {
         )}
       </Paper>
 
+      <Menu anchorEl={menu?.anchor} open={Boolean(menu)} onClose={() => setMenu(null)}>
+        {ALL_STATUSES.filter((s) => s !== menu?.tenant.status).map((s) => (
+          <MenuItem
+            key={s}
+            onClick={() => {
+              if (menu) setPending({ tenant: menu.tenant, status: s });
+              setMenu(null);
+            }}
+          >
+            {TRANSITION[s].verb}
+          </MenuItem>
+        ))}
+      </Menu>
+
       <ConfirmDialog
-        open={Boolean(toSuspend)}
-        title="Suspend company"
-        message={`Suspend ${toSuspend?.companyName}? Their users will lose access until you reactivate them.`}
-        confirmLabel="Suspend"
-        destructive
-        onCancel={() => setToSuspend(null)}
+        open={Boolean(pending)}
+        title={t ? `${t.verb} company` : ''}
+        message={
+          pending && t
+            ? `${t.verb} ${pending.tenant.companyName}? ${t.detail}`
+            : ''
+        }
+        confirmLabel={t?.verb ?? 'Confirm'}
+        destructive={t?.destructive ?? false}
+        onCancel={() => setPending(null)}
         onConfirm={async () => {
-          if (toSuspend) await setStatus.mutateAsync({ id: toSuspend.id, action: 'suspend' });
-          setToSuspend(null);
+          if (pending) await setStatus.mutateAsync({ id: pending.tenant.id, status: pending.status });
+          setPending(null);
         }}
       />
     </Stack>

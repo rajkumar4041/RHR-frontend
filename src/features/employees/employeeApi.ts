@@ -26,10 +26,13 @@ interface ListParams {
   size: number;
   status?: string;
   minYears?: number;
+  /** Skip the request entirely when false (e.g. a role that can't list employees). */
+  enabled?: boolean;
 }
 
-export function useEmployees({ page, size, status, minYears }: ListParams) {
+export function useEmployees({ page, size, status, minYears, enabled = true }: ListParams) {
   return useQuery({
+    enabled,
     queryKey: [...employeeKeys.list(page, size, status), minYears ?? 0],
     queryFn: async () => {
       const params = new URLSearchParams({ page: String(page), size: String(size) });

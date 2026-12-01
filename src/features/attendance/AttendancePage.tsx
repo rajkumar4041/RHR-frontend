@@ -23,6 +23,8 @@ import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import { useAttendance } from './attendanceApi';
 import { CheckDialog } from './CheckDialog';
 import { AttendanceRequests } from './AttendanceRequests';
+import { PunchCard } from './PunchCard';
+import { AttendanceRules } from './AttendanceRules';
 import { useEmployees } from '@/features/employees/employeeApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
 import type { AttendanceStatus } from '@/types/attendance';
@@ -46,6 +48,10 @@ function formatTime(value: string | null): string {
 export function AttendancePage() {
   const hasAnyRole = useHasAnyRole();
   const canWrite = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE');
+  // Only privileged roles browse the whole company; a regular employee sees only their own.
+  const canViewAll = canWrite;
+  // HR / admins configure the attendance rules.
+  const canManageRules = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER');
 
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
@@ -57,7 +63,7 @@ export function AttendancePage() {
     size,
     employeeId: employeeId || undefined,
   });
-  const { data: employees } = useEmployees({ page: 0, size: 100 });
+  const { data: employees } = useEmployees({ page: 0, size: 100, enabled: canViewAll });
 
   const employeeName = useMemo(() => {
     const map = new Map<string, string>();
@@ -94,27 +100,33 @@ export function AttendancePage() {
         )}
       </Stack>
 
+      <PunchCard />
+
+      {canManageRules && <AttendanceRules />}
+
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-        <Stack direction="row" spacing={2} sx={{ p: 2 }}>
-          <TextField
-            select
-            size="small"
-            label="Employee"
-            value={employeeId}
-            onChange={(e) => {
-              setEmployeeId(e.target.value);
-              setPage(0);
-            }}
-            sx={{ minWidth: 220 }}
-          >
-            <MenuItem value="">All employees</MenuItem>
-            {(employees?.content ?? []).map((e) => (
-              <MenuItem key={e.id} value={e.id}>
-                {e.firstName} {e.lastName} ({e.employeeCode})
-              </MenuItem>
-            ))}
-          </TextField>
-        </Stack>
+        {canViewAll && (
+          <Stack direction="row" spacing={2} sx={{ p: 2 }}>
+            <TextField
+              select
+              size="small"
+              label="Employee"
+              value={employeeId}
+              onChange={(e) => {
+                setEmployeeId(e.target.value);
+                setPage(0);
+              }}
+              sx={{ minWidth: 220 }}
+            >
+              <MenuItem value="">All employees</MenuItem>
+              {(employees?.content ?? []).map((e) => (
+                <MenuItem key={e.id} value={e.id}>
+                  {e.firstName} {e.lastName} ({e.employeeCode})
+                </MenuItem>
+              ))}
+            </TextField>
+          </Stack>
+        )}
 
         {isLoading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', p: 6 }}>
@@ -139,7 +151,7 @@ export function AttendancePage() {
               <Table>
                 <TableHead>
                   <TableRow>
-                    <TableCell>Employee</TableCell>
+                    {canViewAll && <TableCell>Employee</TableCell>}
                     <TableCell>Date</TableCell>
                     <TableCell>Check in</TableCell>
                     <TableCell>Check out</TableCell>
@@ -150,7 +162,7 @@ export function AttendancePage() {
                 <TableBody>
                   {data.content.map((r) => (
                     <TableRow key={r.id} hover>
-                      <TableCell>{employeeName(r.employeeId)}</TableCell>
+                      {canViewAll && <TableCell>{employeeName(r.employeeId)}</TableCell>}
                       <TableCell>{r.workDate}</TableCell>
                       <TableCell>{formatTime(r.checkIn)}</TableCell>
                       <TableCell>{formatTime(r.checkOut)}</TableCell>

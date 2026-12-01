@@ -14,6 +14,7 @@ import {
 import { useLogin, useVerifyMfa } from './authApi';
 import { errorMessage } from '@/lib/axios';
 import { AuthShell } from './AuthShell';
+import { PasswordField } from '@/components/PasswordField';
 
 const schema = Yup.object({
   companySlug: Yup.string().trim().max(80, 'Too long'),
@@ -27,7 +28,9 @@ export function LoginPage() {
   const verifyMfa = useVerifyMfa();
   const [serverError, setServerError] = useState<string | null>(null);
   const [mfaToken, setMfaToken] = useState<string | null>(null);
+  const [mfaMethod, setMfaMethod] = useState<'TOTP' | 'EMAIL' | null>(null);
   const [mfaCode, setMfaCode] = useState('');
+  const [useRecovery, setUseRecovery] = useState(false);
 
   const formik = useFormik({
     initialValues: { companySlug: '', email: '', password: '' },
@@ -42,6 +45,7 @@ export function LoginPage() {
         });
         if (result.mfaRequired && result.mfaToken) {
           setMfaToken(result.mfaToken);
+          setMfaMethod(result.mfaMethod ?? 'TOTP');
         } else {
           navigate('/');
         }
@@ -63,23 +67,42 @@ export function LoginPage() {
   };
 
   if (mfaToken) {
+    const subtitle = useRecovery
+      ? 'Enter one of your one-time recovery codes'
+      : mfaMethod === 'EMAIL'
+        ? 'Enter the 6-digit code we emailed you'
+        : 'Enter the 6-digit code from your authenticator app';
     return (
-      <AuthShell title="Two-factor authentication" subtitle="Enter the 6-digit code from your authenticator app">
+      <AuthShell title="Two-factor authentication" subtitle={subtitle}>
         <Box component="form" onSubmit={(e) => { e.preventDefault(); void submitMfa(); }} noValidate>
           <Stack spacing={2.5}>
             {serverError && <Alert severity="error">{serverError}</Alert>}
             <TextField
-              label="Authentication code"
+              label={useRecovery ? 'Recovery code' : 'Authentication code'}
               value={mfaCode}
               onChange={(e) => setMfaCode(e.target.value)}
-              inputProps={{ inputMode: 'numeric', maxLength: 6 }}
+              inputProps={useRecovery ? { maxLength: 9 } : { inputMode: 'numeric', maxLength: 6 }}
               autoFocus
               fullWidth
             />
-            <Button type="submit" variant="contained" size="large" disabled={verifyMfa.isPending || mfaCode.length < 6}>
+            <Button
+              type="submit"
+              variant="contained"
+              size="large"
+              disabled={verifyMfa.isPending || mfaCode.trim().length < 6}
+            >
               {verifyMfa.isPending ? 'Verifying…' : 'Verify'}
             </Button>
-            <Button color="inherit" onClick={() => { setMfaToken(null); setMfaCode(''); }}>
+            <Link
+              component="button"
+              type="button"
+              variant="body2"
+              onClick={() => { setUseRecovery((v) => !v); setMfaCode(''); setServerError(null); }}
+              sx={{ textAlign: 'center' }}
+            >
+              {useRecovery ? 'Use your authenticator / email code instead' : 'Use a recovery code instead'}
+            </Link>
+            <Button color="inherit" onClick={() => { setMfaToken(null); setMfaCode(''); setUseRecovery(false); }}>
               Back to login
             </Button>
           </Stack>
@@ -118,10 +141,9 @@ export function LoginPage() {
             error={Boolean(formik.touched.email && formik.errors.email)}
             helperText={formik.touched.email && formik.errors.email}
           />
-          <TextField
+          <PasswordField
             label="Password"
             name="password"
-            type="password"
             fullWidth
             value={formik.values.password}
             onChange={formik.handleChange}
@@ -129,6 +151,11 @@ export function LoginPage() {
             error={Boolean(formik.touched.password && formik.errors.password)}
             helperText={formik.touched.password && formik.errors.password}
           />
+          <Box sx={{ textAlign: 'right', mt: -1 }}>
+            <Link component={RouterLink} to="/forgot-password" variant="body2">
+              Forgot password?
+            </Link>
+          </Box>
           <Button
             type="submit"
             variant="contained"

@@ -1,0 +1,99 @@
+import {
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Divider,
+  Paper,
+  Stack,
+  Typography,
+} from '@mui/material';
+import LoginIcon from '@mui/icons-material/LoginOutlined';
+import LogoutIcon from '@mui/icons-material/LogoutOutlined';
+import { useMyDay, usePunch } from './attendanceApi';
+
+const STATUS_COLOR: Record<string, 'success' | 'warning' | 'error' | 'default'> = {
+  PRESENT: 'success',
+  HALF_DAY: 'warning',
+  ABSENT: 'error',
+  ON_LEAVE: 'default',
+};
+
+const time = (iso: string) =>
+  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+/** Employee self-service: punch in/out any number of times today. */
+export function PunchCard() {
+  const { data, isLoading } = useMyDay();
+  const punch = usePunch();
+
+  const nextIn = data?.nextPunchType !== 'OUT';
+  const hours = data?.hoursWorked ?? 0;
+
+  return (
+    <Paper elevation={0} sx={{ p: 3, border: '1px solid', borderColor: 'divider' }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={3}
+        justifyContent="space-between"
+        alignItems={{ xs: 'stretch', sm: 'center' }}
+      >
+        <Box>
+          <Typography variant="overline" color="text.secondary">
+            Today
+          </Typography>
+          <Stack direction="row" spacing={1.5} alignItems="baseline">
+            <Typography variant="h4" fontWeight={800}>
+              {Number(hours).toFixed(2)} h
+            </Typography>
+            {data?.status && (
+              <Chip
+                size="small"
+                label={data.status.replace('_', ' ')}
+                color={STATUS_COLOR[data.status] ?? 'default'}
+                variant="outlined"
+              />
+            )}
+          </Stack>
+          <Typography variant="caption" color="text.secondary">
+            {data?.checkIn ? `First in ${time(data.checkIn)}` : 'Not punched in yet'}
+            {data?.checkOut ? ` · Last out ${time(data.checkOut)}` : ''}
+          </Typography>
+        </Box>
+
+        <Button
+          size="large"
+          variant="contained"
+          color={nextIn ? 'primary' : 'error'}
+          startIcon={nextIn ? <LoginIcon /> : <LogoutIcon />}
+          disabled={punch.isPending || isLoading}
+          onClick={() => punch.mutate()}
+          sx={{ minWidth: 160 }}
+        >
+          {nextIn ? 'Punch in' : 'Punch out'}
+        </Button>
+      </Stack>
+
+      {isLoading ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+          <CircularProgress size={22} />
+        </Box>
+      ) : data && data.punches.length > 0 ? (
+        <>
+          <Divider sx={{ my: 2 }} />
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            {data.punches.map((p) => (
+              <Chip
+                key={p.id}
+                size="small"
+                variant="outlined"
+                color={p.type === 'IN' ? 'primary' : 'default'}
+                label={`${p.type === 'IN' ? 'In' : 'Out'} ${time(p.punchAt)}`}
+              />
+            ))}
+          </Stack>
+        </>
+      ) : null}
+    </Paper>
+  );
+}

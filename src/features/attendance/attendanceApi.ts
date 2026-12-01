@@ -52,3 +52,86 @@ export function useCheckOut() {
     onSuccess: () => qc.invalidateQueries({ queryKey: attendanceKeys.all }),
   });
 }
+
+// --- Self punch (multiple in/out per day) ---------------------------------
+export interface PunchItem {
+  id: string;
+  punchAt: string;
+  type: 'IN' | 'OUT';
+}
+
+export interface DayPunches {
+  workDate: string;
+  nextPunchType: 'IN' | 'OUT';
+  checkIn: string | null;
+  checkOut: string | null;
+  hoursWorked: number | null;
+  status: string | null;
+  punches: PunchItem[];
+}
+
+export function useMyDay(date?: string) {
+  return useQuery({
+    queryKey: [...attendanceKeys.all, 'me', 'today', date ?? 'today'],
+    queryFn: async () =>
+      unwrap(
+        await http.get<ApiResponse<DayPunches>>(
+          `/attendance/me/today${date ? `?date=${date}` : ''}`,
+        ),
+      ),
+  });
+}
+
+export function usePunch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => unwrap(await http.post<ApiResponse<DayPunches>>('/attendance/punch', {})),
+    onSuccess: () => qc.invalidateQueries({ queryKey: attendanceKeys.all }),
+  });
+}
+
+// --- Attendance rules (HR) -------------------------------------------------
+export type AttendanceCalcMode = 'FIRST_LAST_SPAN' | 'ON_DESK' | 'FIRST_PUNCH_FIXED';
+
+export interface AttendanceRule {
+  id: string;
+  roleCode: string | null;
+  calcMode: AttendanceCalcMode;
+  fullDayHours: number;
+  halfDayHours: number;
+  active: boolean;
+}
+
+export interface AttendanceRulePayload {
+  roleCode?: string | null;
+  calcMode: AttendanceCalcMode;
+  fullDayHours: number;
+  halfDayHours: number;
+}
+
+export function useAttendanceRules(enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: [...attendanceKeys.all, 'rules'],
+    queryFn: async () => unwrap(await http.get<ApiResponse<AttendanceRule[]>>('/attendance/rules')),
+  });
+}
+
+export function useUpsertAttendanceRule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: AttendanceRulePayload) =>
+      unwrap(await http.post<ApiResponse<AttendanceRule>>('/attendance/rules', payload)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...attendanceKeys.all, 'rules'] }),
+  });
+}
+
+export function useDeleteAttendanceRule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await http.delete(`/attendance/rules/${id}`);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...attendanceKeys.all, 'rules'] }),
+  });
+}

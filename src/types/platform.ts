@@ -14,6 +14,7 @@ export interface TenantSummary {
   id: string;
   companyName: string;
   slug: string;
+  email: string | null;
   status: string;
   planCode: string | null;
   employeeCount: number;

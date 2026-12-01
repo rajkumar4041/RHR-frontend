@@ -11,7 +11,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { useRevenue } from './platformApi';
+import { useRevenue, type Period } from './platformApi';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
@@ -38,8 +38,8 @@ function Metric({ label, value, color }: { label: string; value: string; color: 
 }
 
 /** Revenue overview for the platform Home (support lives in its own tab). */
-export function PlatformRevenueSupport() {
-  const { data: rev, isLoading } = useRevenue();
+export function PlatformRevenueSupport({ period }: { period?: Period }) {
+  const { data: rev, isLoading } = useRevenue(period);
 
   return (
     <Stack spacing={2.5}>
@@ -50,7 +50,8 @@ export function PlatformRevenueSupport() {
         {isLoading || !rev ? (
           <CircularProgress size={24} />
         ) : (
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(5, 1fr)' }, gap: 2 }}>
+            <Metric label="Billed" value={inr(rev.billed)} color="#6366f1" />
             <Metric label="Collected" value={inr(rev.totalCollected)} color="#16a34a" />
             <Metric label="Outstanding" value={inr(rev.outstanding)} color="#d97706" />
             <Metric label="MRR" value={inr(rev.mrr)} color="#4f46e5" />

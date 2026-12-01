@@ -140,3 +140,24 @@ export function usePayrollSelf(year?: number) {
       ),
   });
 }
+
+const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Fetch an own payslip PDF (with the auth token) and trigger a browser download. */
+export function useDownloadPayslip() {
+  return useMutation({
+    mutationFn: async (slip: { id: string; month: number; year: number }) => {
+      const res = await http.get<Blob>(`/payroll/me/payslips/${slip.id}/pdf`, {
+        responseType: 'blob',
+      });
+      const url = window.URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `payslip-${MONTH_ABBR[slip.month - 1]}-${slip.year}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    },
+  });
+}

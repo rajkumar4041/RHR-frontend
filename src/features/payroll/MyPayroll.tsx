@@ -4,6 +4,7 @@ import {
   Chip,
   CircularProgress,
   Divider,
+  IconButton,
   MenuItem,
   Paper,
   Stack,
@@ -16,7 +17,8 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { usePayrollSelf } from './payrollApi';
+import DownloadIcon from '@mui/icons-material/DownloadOutlined';
+import { usePayrollSelf, useDownloadPayslip } from './payrollApi';
 import type { PayslipStatus } from '@/types/payroll';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -61,6 +63,7 @@ export function MyPayroll() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const { data, isLoading } = usePayrollSelf(year);
+  const download = useDownloadPayslip();
 
   if (isLoading || !data) {
     return (
@@ -176,6 +179,7 @@ export function MyPayroll() {
                 <TableCell align="right">Deductions</TableCell>
                 <TableCell align="right">Net</TableCell>
                 <TableCell>Status</TableCell>
+                <TableCell align="right">Payslip</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -189,6 +193,17 @@ export function MyPayroll() {
                   <TableCell align="right">{inr(p.net)}</TableCell>
                   <TableCell>
                     <Chip size="small" variant="outlined" label={p.status} color={STATUS_COLOR[p.status]} />
+                  </TableCell>
+                  <TableCell align="right">
+                    <Tooltip title="Download payslip (PDF)" arrow>
+                      <IconButton
+                        size="small"
+                        disabled={download.isPending}
+                        onClick={() => download.mutate({ id: p.id, month: p.month, year: p.year })}
+                      >
+                        <DownloadIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
                   </TableCell>
                 </TableRow>
               ))}

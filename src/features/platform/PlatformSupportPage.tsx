@@ -60,7 +60,14 @@ export function PlatformSupportPage() {
               <TableBody>
                 {items.map((s) => (
                   <TableRow key={s.id} hover>
-                    <TableCell>{s.company}</TableCell>
+                    <TableCell>
+                      <Typography variant="body2">{s.company}</Typography>
+                      {s.companyEmail && (
+                        <Link variant="caption" href={`mailto:${s.companyEmail}`} color="text.secondary">
+                          {s.companyEmail}
+                        </Link>
+                      )}
+                    </TableCell>
                     <TableCell>
                       <Typography variant="body2" fontWeight={600}>
                         {s.title}
@@ -90,7 +97,16 @@ export function PlatformSupportPage() {
                     </TableCell>
                     <TableCell>{new Date(s.createdAt).toLocaleDateString('en-IN')}</TableCell>
                     <TableCell align="right">
-                      {s.status !== 'RESOLVED' && s.status !== 'CLOSED' && (
+                      {s.status === 'RESOLVED' || s.status === 'CLOSED' ? (
+                        <Button
+                          size="small"
+                          color="warning"
+                          disabled={respond.isPending}
+                          onClick={() => respond.mutate({ id: s.id, status: 'OPEN' })}
+                        >
+                          Reopen
+                        </Button>
+                      ) : (
                         <Stack direction="row" spacing={1} justifyContent="flex-end">
                           <Button
                             size="small"

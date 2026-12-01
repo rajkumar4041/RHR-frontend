@@ -14,6 +14,7 @@ import {
 import { useRegisterCompany } from './authApi';
 import { errorMessage } from '@/lib/axios';
 import { AuthShell } from './AuthShell';
+import { PasswordField } from '@/components/PasswordField';
 
 const schema = Yup.object({
   companyName: Yup.string().trim().required('Company name is required').max(200),
@@ -78,7 +79,7 @@ export function RegisterCompanyPage() {
             <TextField label="Last name" {...field('adminLastName')} />
           </Stack>
           <TextField label="Work email" type="email" {...field('adminEmail')} />
-          <TextField label="Password" type="password" {...field('password')} />
+          <PasswordField label="Password" {...field('password')} />
           <Button
             type="submit"
             variant="contained"

@@ -11,10 +11,18 @@ export const platformKeys = {
   plans: ['platform', 'plans'] as const,
 };
 
-export function usePlatformMetrics() {
+export function usePlatformMetrics(period?: { from?: string | null; to?: string | null }) {
+  const from = period?.from ?? null;
+  const to = period?.to ?? null;
   return useQuery({
-    queryKey: platformKeys.metrics,
-    queryFn: async () => unwrap(await http.get<ApiResponse<PlatformMetrics>>('/platform/metrics')),
+    queryKey: [...platformKeys.metrics, from, to],
+    queryFn: async () => {
+      const qs = new URLSearchParams();
+      if (from) qs.set('from', from);
+      if (to) qs.set('to', to);
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return unwrap(await http.get<ApiResponse<PlatformMetrics>>(`/platform/metrics${suffix}`));
+    },
   });
 }
 
@@ -30,11 +38,15 @@ export function usePlatformTenants(page: number, size: number) {
   });
 }
 
+export type TenantStatus = 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'CANCELLED';
+
 export function useSetTenantStatus() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, action }: { id: string; action: 'suspend' | 'activate' }) =>
-      unwrap(await http.post<ApiResponse<TenantSummary>>(`/platform/tenants/${id}/${action}`, {})),
+    mutationFn: async ({ id, status }: { id: string; status: TenantStatus }) =>
+      unwrap(
+        await http.post<ApiResponse<TenantSummary>>(`/platform/tenants/${id}/status`, { status }),
+      ),
     onSuccess: () => qc.invalidateQueries({ queryKey: platformKeys.all }),
   });
 }
@@ -64,18 +76,27 @@ export function useUpsertPlan() {
 }
 
 // --- Revenue + support ----------------------------------------------------
+export type PaymentStatus = 'PAID' | 'PARTIAL' | 'UNPAID' | 'NO_INVOICE';
+
 export interface CompanyBilling {
   tenantId: string;
   company: string;
   slug: string;
+  email: string | null;
   planCode: string | null;
   subscriptionStatus: string;
   latestInvoiceStatus: string;
+  paymentStatus: PaymentStatus;
+  billed: number;
+  paid: number;
   lastPaidAt: string | null;
   outstanding: number;
 }
 
 export interface Revenue {
+  from: string | null;
+  to: string | null;
+  billed: number;
   totalCollected: number;
   outstanding: number;
   mrr: number;
@@ -85,10 +106,16 @@ export interface Revenue {
   companies: CompanyBilling[];
 }
 
+export interface Period {
+  from?: string | null;
+  to?: string | null;
+}
+
 export interface PlatformSupportItem {
   id: string;
   company: string;
   companySlug: string | null;
+  companyEmail: string | null;
   title: string;
   description: string | null;
   documentUrl: string | null;
@@ -97,10 +124,18 @@ export interface PlatformSupportItem {
   createdAt: string;
 }
 
-export function useRevenue() {
+export function useRevenue(period?: Period) {
+  const from = period?.from ?? null;
+  const to = period?.to ?? null;
   return useQuery({
-    queryKey: ['platform', 'revenue'],
-    queryFn: async () => unwrap(await http.get<ApiResponse<Revenue>>('/platform/revenue')),
+    queryKey: ['platform', 'revenue', from, to],
+    queryFn: async () => {
+      const qs = new URLSearchParams();
+      if (from) qs.set('from', from);
+      if (to) qs.set('to', to);
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return unwrap(await http.get<ApiResponse<Revenue>>(`/platform/revenue${suffix}`));
+    },
   });
 }
 
