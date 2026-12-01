@@ -36,6 +36,8 @@ function findWithParent(
 export function MyTeamPage() {
   const hasAnyRole = useHasAnyRole();
   const canAddDepartment = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER');
+  // Only company-wide-visibility roles may see the whole org hierarchy.
+  const canSeeWholeCompany = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE');
 
   const { data, isLoading } = useOrgChart();
   const [view, setView] = useState<View>('team');
@@ -52,7 +54,10 @@ export function MyTeamPage() {
     return [found.parent ?? found.node];
   }, [roots, meId]);
 
-  const shown = view === 'team' && meId ? teamRoots : roots;
+  // The whole-company view is admin-only; everyone else is pinned to their own team.
+  const showToggle = canSeeWholeCompany && Boolean(meId);
+  const whole = canSeeWholeCompany && (view === 'company' || !meId);
+  const shown = whole ? roots : teamRoots;
 
   return (
     <Stack spacing={3}>
@@ -67,7 +72,7 @@ export function MyTeamPage() {
           <Typography color="text.secondary">Your reporting line and the people around you.</Typography>
         </Box>
         <Stack direction="row" spacing={1.5} alignItems="center">
-          {meId && (
+          {showToggle && (
             <ToggleButtonGroup
               size="small"
               exclusive
