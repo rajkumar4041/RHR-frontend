@@ -70,6 +70,25 @@ export interface DayPunches {
   punches: PunchItem[];
 }
 
+export interface RangePunch {
+  workDate: string;
+  punchAt: string;
+  type: 'IN' | 'OUT';
+}
+
+/** All punch events in a date range — for the calendar's per-day "raw swipes". */
+export function usePunchesRange(from?: string, to?: string, employeeId?: string | null) {
+  return useQuery({
+    enabled: Boolean(from && to),
+    queryKey: [...attendanceKeys.all, 'punches', from, to, employeeId ?? 'me'],
+    queryFn: async () => {
+      const qs = new URLSearchParams({ from: from!, to: to! });
+      if (employeeId) qs.set('employeeId', employeeId);
+      return unwrap(await http.get<ApiResponse<RangePunch[]>>(`/attendance/punches?${qs.toString()}`));
+    },
+  });
+}
+
 export function useMyDay(date?: string) {
   return useQuery({
     queryKey: [...attendanceKeys.all, 'me', 'today', date ?? 'today'],

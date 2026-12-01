@@ -22,7 +22,7 @@ import HomeWorkIcon from '@mui/icons-material/HomeWorkOutlined';
 import { useCalendarEvents, type CalendarEvent } from './calendarApi';
 import { AddHolidayDialog } from './AddHolidayDialog';
 import { useHasAnyRole } from '@/features/auth/useRoles';
-import { useAttendance } from '@/features/attendance/attendanceApi';
+import { useAttendance, usePunchesRange } from '@/features/attendance/attendanceApi';
 import { RegularizeDialog } from '@/features/attendance/RegularizeDialog';
 import { WfhDialog } from '@/features/attendance/WfhDialog';
 import { ApplyLeaveDialog } from '@/features/leave/ApplyLeaveDialog';
@@ -89,12 +89,24 @@ export function DashboardCalendar({ employeeId }: { employeeId?: string | null }
     from,
     to,
   });
+  const { data: rangePunches } = usePunchesRange(from, to, employeeId);
 
   const attendanceByDate = useMemo(() => {
     const map = new Map<string, AttendanceRecord>();
     if (employeeId) for (const r of attendance?.content ?? []) map.set(r.workDate, r);
     return map;
   }, [attendance, employeeId]);
+
+  // All swipe times grouped by date, e.g. { '2026-12-01': ['11:08 am', '02:13 pm', ...] }
+  const swipesByDate = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const p of rangePunches ?? []) {
+      const list = map.get(p.workDate) ?? [];
+      list.push(new Date(p.punchAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toLowerCase());
+      map.set(p.workDate, list);
+    }
+    return map;
+  }, [rangePunches]);
 
   const cells = useMemo(() => {
     const list: (number | null)[] = [];
@@ -139,18 +151,30 @@ export function DashboardCalendar({ employeeId }: { employeeId?: string | null }
       dayType = 'Weekly off';
     }
 
+    const swipes = swipesByDate.get(dateStr) ?? [];
+    const actual = att?.checkIn
+      ? `${time(att.checkIn)} to ${time(att.checkOut ?? null)}`
+      : 'None';
+
     const tip = (
-      <Box sx={{ p: 0.5, minWidth: 190 }}>
+      <Box sx={{ p: 0.5, minWidth: 236, maxWidth: 260 }}>
         <Typography variant="caption" sx={{ color: '#fff', fontWeight: 700 }}>
           {new Date(year, month, d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
         </Typography>
         <Stack spacing={0.4} mt={0.75}>
           <InfoRow label="Day type" value={dayType} />
-          <InfoRow label="Check in" value={time(att?.checkIn ?? null)} />
-          <InfoRow label="Check out" value={time(att?.checkOut ?? null)} />
+          <InfoRow label="Actual" value={actual} />
           <InfoRow label="Hours" value={att?.hoursWorked != null ? String(att.hoursWorked) : 'None'} />
-          <InfoRow label="Leave" value={leave ? (leave.detail ?? 'Applied') : 'None'} />
+          <InfoRow label="Leave status" value={leave ? (leave.detail ?? 'Applied') : 'None'} />
           {holiday && <InfoRow label="Holiday" value={holiday.title} />}
+          <Box sx={{ pt: 0.5, mt: 0.25, borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)' }}>
+              Raw swipes
+            </Typography>
+            <Typography variant="caption" sx={{ color: '#fff', display: 'block', fontWeight: 500 }}>
+              {swipes.length ? swipes.join(', ') : 'None'}
+            </Typography>
+          </Box>
         </Stack>
       </Box>
     );
@@ -206,7 +230,7 @@ export function DashboardCalendar({ employeeId }: { employeeId?: string | null }
               const { dateStr, dot, tip } = dayMeta(d, col);
               const isToday = dateStr === todayStr;
               return (
-                <Tooltip key={dateStr} title={tip} arrow placement="top">
+                <Tooltip key={dateStr} title={tip} arrow placement="right" disableInteractive>
                   <Stack
                     alignItems="center"
                     spacing={0.4}
