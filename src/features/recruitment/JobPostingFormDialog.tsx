@@ -16,16 +16,18 @@ import {
 } from '@mui/material';
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import { useNavigate } from 'react-router-dom';
-import { useCreateJobPosting } from './recruitmentApi';
+import { useCreateJobPosting, useUpdateJobPosting } from './recruitmentApi';
 import { useDepartments } from '@/features/employees/employeeApi';
 import { useCompanySettings, useSetReferralNotifications } from '@/features/settings/settingsApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
-import type { JobPostingPayload } from '@/types/recruitment';
+import type { JobPosting, JobPostingPayload } from '@/types/recruitment';
 import { errorMessage } from '@/lib/axios';
 
 interface Props {
   open: boolean;
   onClose: () => void;
+  /** When set, the dialog edits this posting instead of creating a new one. */
+  job?: JobPosting | null;
 }
 
 const schema = Yup.object({
@@ -34,8 +36,10 @@ const schema = Yup.object({
   openings: Yup.number().typeError('Must be a number').integer().min(1, 'At least 1').required('Required'),
 });
 
-export function JobPostingFormDialog({ open, onClose }: Props) {
+export function JobPostingFormDialog({ open, onClose, job }: Props) {
+  const editing = Boolean(job);
   const create = useCreateJobPosting();
+  const update = useUpdateJobPosting(job?.id ?? '');
   const departments = useDepartments();
   const settings = useCompanySettings();
   const setNotifications = useSetReferralNotifications();
@@ -54,10 +58,10 @@ export function JobPostingFormDialog({ open, onClose }: Props) {
   const formik = useFormik({
     enableReinitialize: true,
     initialValues: {
-      title: '',
-      departmentId: '',
-      description: '',
-      openings: 1,
+      title: job?.title ?? '',
+      departmentId: job?.departmentId ?? '',
+      description: job?.description ?? '',
+      openings: job?.openings ?? 1,
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -69,6 +73,11 @@ export function JobPostingFormDialog({ open, onClose }: Props) {
         openings: Number(values.openings),
       };
       try {
+        if (editing) {
+          await update.mutateAsync(payload);
+          onClose();
+          return;
+        }
         await create.mutateAsync(payload);
         formik.resetForm();
         if (notificationsEnabled) {
@@ -164,7 +173,7 @@ export function JobPostingFormDialog({ open, onClose }: Props) {
         </>
       ) : (
         <form onSubmit={formik.handleSubmit} noValidate>
-          <DialogTitle>Post a job</DialogTitle>
+          <DialogTitle>{editing ? 'Edit job posting' : 'Post a job'}</DialogTitle>
           <DialogContent>
             <Stack spacing={2.5} sx={{ mt: 1 }}>
               {serverError && <Alert severity="error">{serverError}</Alert>}
@@ -179,7 +188,7 @@ export function JobPostingFormDialog({ open, onClose }: Props) {
               </TextField>
               <TextField label="Description" multiline minRows={3} {...text('description')} />
               <TextField label="Openings" type="number" inputProps={{ min: 1 }} {...text('openings')} />
-              {!notificationsEnabled && (
+              {!editing && !notificationsEnabled && (
                 <Typography variant="caption" color="text.secondary">
                   New-opening notifications are off — employees won't be alerted about this posting.
                 </Typography>
@@ -191,7 +200,7 @@ export function JobPostingFormDialog({ open, onClose }: Props) {
               Cancel
             </Button>
             <Button type="submit" variant="contained" disabled={formik.isSubmitting}>
-              {formik.isSubmitting ? 'Saving…' : 'Post job'}
+              {formik.isSubmitting ? 'Saving…' : editing ? 'Save changes' : 'Post job'}
             </Button>
           </DialogActions>
         </form>

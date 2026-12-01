@@ -13,13 +13,16 @@ import {
   TextField,
 } from '@mui/material';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
-import { useCreateReferral } from './referralApi';
-import type { ReferralPosition } from '@/types/recruitment';
+import { useCreateReferral, useUpdateReferral } from './referralApi';
+import type { Referral, ReferralPosition } from '@/types/recruitment';
 import { errorMessage } from '@/lib/axios';
 
 interface Props {
   open: boolean;
-  position: ReferralPosition | null;
+  /** Set when referring for a specific open position (create mode). */
+  position?: ReferralPosition | null;
+  /** Set to edit an existing referral instead of creating one. */
+  referral?: Referral | null;
   onClose: () => void;
 }
 
@@ -32,42 +35,51 @@ const schema = Yup.object({
   notes: Yup.string().max(2000),
 });
 
-export function ReferralFormDialog({ open, position, onClose }: Props) {
+export function ReferralFormDialog({ open, position, referral, onClose }: Props) {
+  const editing = Boolean(referral);
   const create = useCreateReferral();
+  const update = useUpdateReferral(referral?.id ?? '');
   const [serverError, setServerError] = useState<string | null>(null);
   const [resume, setResume] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const headerTitle = editing ? referral?.jobTitle : position?.title;
+  const headerDept = editing ? referral?.departmentName : position?.departmentName;
+
   const formik = useFormik({
     enableReinitialize: true,
     initialValues: {
-      candidateName: '',
-      candidateEmail: '',
-      candidatePhone: '',
-      relationship: '',
-      yearsExperience: '' as number | '',
-      notes: '',
+      candidateName: referral?.candidateName ?? '',
+      candidateEmail: referral?.candidateEmail ?? '',
+      candidatePhone: referral?.candidatePhone ?? '',
+      relationship: referral?.relationship ?? '',
+      yearsExperience: (referral?.yearsExperience ?? '') as number | '',
+      notes: referral?.notes ?? '',
     },
     validationSchema: schema,
     onSubmit: async (values) => {
-      if (!position) return;
+      if (!editing && !position) return;
       setServerError(null);
+      const details = {
+        candidateName: values.candidateName.trim(),
+        candidateEmail: values.candidateEmail.trim() || undefined,
+        candidatePhone: values.candidatePhone.trim() || undefined,
+        relationship: values.relationship.trim() || undefined,
+        yearsExperience: values.yearsExperience === '' ? null : Number(values.yearsExperience),
+        notes: values.notes.trim() || undefined,
+        resume,
+      };
       try {
-        await create.mutateAsync({
-          jobPostingId: position.jobPostingId,
-          candidateName: values.candidateName.trim(),
-          candidateEmail: values.candidateEmail.trim() || undefined,
-          candidatePhone: values.candidatePhone.trim() || undefined,
-          relationship: values.relationship.trim() || undefined,
-          yearsExperience: values.yearsExperience === '' ? null : Number(values.yearsExperience),
-          notes: values.notes.trim() || undefined,
-          resume,
-        });
+        if (editing) {
+          await update.mutateAsync(details);
+        } else {
+          await create.mutateAsync({ jobPostingId: position!.jobPostingId, ...details });
+        }
         formik.resetForm();
         setResume(null);
         onClose();
       } catch (err) {
-        setServerError(errorMessage(err, 'Could not submit the referral'));
+        setServerError(errorMessage(err, editing ? 'Could not update the referral' : 'Could not submit the referral'));
       }
     },
   });
@@ -93,11 +105,11 @@ export function ReferralFormDialog({ open, position, onClose }: Props) {
     <Dialog open={open} onClose={close} maxWidth="sm" fullWidth>
       <form onSubmit={formik.handleSubmit} noValidate>
         <DialogTitle>
-          Refer someone
-          {position && (
+          {editing ? 'Edit referral' : 'Refer someone'}
+          {headerTitle && (
             <Typography variant="body2" color="text.secondary">
-              {position.title}
-              {position.departmentName ? ` · ${position.departmentName}` : ''}
+              {headerTitle}
+              {headerDept ? ` · ${headerDept}` : ''}
             </Typography>
           )}
         </DialogTitle>
@@ -134,7 +146,7 @@ export function ReferralFormDialog({ open, position, onClose }: Props) {
                 startIcon={<UploadIcon />}
                 onClick={() => fileRef.current?.click()}
               >
-                Attach resume
+                {editing && referral?.hasResume ? 'Replace resume' : 'Attach resume'}
               </Button>
               <input
                 ref={fileRef}
@@ -143,7 +155,11 @@ export function ReferralFormDialog({ open, position, onClose }: Props) {
                 onChange={(e) => setResume(e.target.files?.[0] ?? null)}
               />
               <Typography variant="body2" color="text.secondary" noWrap>
-                {resume ? resume.name : 'Optional — PDF or document'}
+                {resume
+                  ? resume.name
+                  : editing && referral?.hasResume
+                    ? `Current: ${referral.resumeName ?? 'resume'}`
+                    : 'Optional — PDF or document'}
               </Typography>
             </Stack>
           </Stack>
@@ -152,8 +168,12 @@ export function ReferralFormDialog({ open, position, onClose }: Props) {
           <Button onClick={close} color="inherit">
             Cancel
           </Button>
-          <Button type="submit" variant="contained" disabled={formik.isSubmitting || !position}>
-            {formik.isSubmitting ? 'Submitting…' : 'Submit referral'}
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={formik.isSubmitting || (!editing && !position)}
+          >
+            {formik.isSubmitting ? 'Saving…' : editing ? 'Save changes' : 'Submit referral'}
           </Button>
         </DialogActions>
       </form>

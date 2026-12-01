@@ -52,8 +52,12 @@ http.interceptors.response.use(
     const original = error.config as (InternalAxiosRequestConfig & { _retried?: boolean }) | undefined;
     const status = error.response?.status;
     const isRefreshCall = original?.url?.includes('/auth/refresh');
+    // Only an already-authenticated session can refresh. Without a refresh token
+    // (e.g. a failed sign-in) a 401 is a real auth error — let it surface as-is
+    // instead of masking it with "No refresh token".
+    const hasRefreshToken = Boolean(useAuthStore.getState().refreshToken);
 
-    if (status === 401 && original && !original._retried && !isRefreshCall) {
+    if (status === 401 && original && !original._retried && !isRefreshCall && hasRefreshToken) {
       original._retried = true;
       try {
         refreshing = refreshing ?? rotateRefreshToken();

@@ -69,6 +69,24 @@ export function useCreateReferral() {
   });
 }
 
+export function useUpdateReferral(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Omit<ReferralInput, 'jobPostingId'>) => {
+      const form = new FormData();
+      form.append('candidateName', input.candidateName);
+      if (input.candidateEmail) form.append('candidateEmail', input.candidateEmail);
+      if (input.candidatePhone) form.append('candidatePhone', input.candidatePhone);
+      if (input.relationship) form.append('relationship', input.relationship);
+      if (input.yearsExperience != null) form.append('yearsExperience', String(input.yearsExperience));
+      if (input.notes) form.append('notes', input.notes);
+      if (input.resume) form.append('resume', input.resume);
+      return unwrap(await http.put<ApiResponse<Referral>>(`/referrals/${id}`, form));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: referralKeys.all }),
+  });
+}
+
 export function useUpdateReferralStatus() {
   const qc = useQueryClient();
   return useMutation({

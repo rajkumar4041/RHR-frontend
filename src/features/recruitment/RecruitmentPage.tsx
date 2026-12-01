@@ -8,6 +8,7 @@ import {
   MenuItem,
   Paper,
   Stack,
+  Tab,
   Table,
   TableBody,
   TableCell,
@@ -15,6 +16,7 @@ import {
   TableHead,
   TablePagination,
   TableRow,
+  Tabs,
   TextField,
   Typography,
 } from '@mui/material';
@@ -24,6 +26,7 @@ import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
 import { useCloseJobPosting, useJobPostings } from './recruitmentApi';
 import { JobPostingFormDialog } from './JobPostingFormDialog';
 import { CandidateFormDialog } from './CandidateFormDialog';
+import { ReferTab, ReceivedTab } from './ReferPage';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { JOB_STATUSES, type JobPosting, type JobStatus } from '@/types/recruitment';
 import { useHasAnyRole } from '@/features/auth/useRoles';
@@ -35,13 +38,39 @@ const STATUS_COLOR: Record<JobStatus, 'success' | 'default'> = {
 
 export function RecruitmentPage() {
   const hasAnyRole = useHasAnyRole();
-  const canWrite = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'RECRUITER');
+  const canWrite = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER');
+  const [tab, setTab] = useState(0);
 
+  return (
+    <Stack spacing={3}>
+      <Box>
+        <Typography variant="h4">Recruitment</Typography>
+        <Typography color="text.secondary">
+          Manage job postings, refer candidates and review referrals.
+        </Typography>
+      </Box>
+
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Tab label="Job postings" />
+        <Tab label="Refer a candidate" />
+        <Tab label="Referrals received" />
+      </Tabs>
+
+      {tab === 0 && <JobPostingsTab canWrite={canWrite} />}
+      {tab === 1 && <ReferTab />}
+      {tab === 2 && <ReceivedTab />}
+    </Stack>
+  );
+}
+
+/** Job postings list with create/close actions. */
+function JobPostingsTab({ canWrite }: { canWrite: boolean }) {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [status, setStatus] = useState<string>('');
   const [jobFormOpen, setJobFormOpen] = useState(false);
   const [candidateFormOpen, setCandidateFormOpen] = useState(false);
+  const [toEdit, setToEdit] = useState<JobPosting | null>(null);
   const [toClose, setToClose] = useState<JobPosting | null>(null);
 
   const { data, isLoading, isError, refetch } = useJobPostings({
@@ -52,27 +81,17 @@ export function RecruitmentPage() {
   const closeJob = useCloseJobPosting();
 
   return (
-    <Stack spacing={3}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Box>
-          <Typography variant="h4">Recruitment</Typography>
-          <Typography color="text.secondary">Manage job postings and candidates</Typography>
-        </Box>
-        {canWrite && (
-          <Stack direction="row" spacing={1.5}>
-            <Button
-              variant="outlined"
-              startIcon={<PersonAddIcon />}
-              onClick={() => setCandidateFormOpen(true)}
-            >
-              New candidate
-            </Button>
-            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setJobFormOpen(true)}>
-              Post a job
-            </Button>
-          </Stack>
-        )}
-      </Stack>
+    <Stack spacing={2}>
+      {canWrite && (
+        <Stack direction="row" spacing={1.5} justifyContent="flex-end">
+          <Button variant="outlined" startIcon={<PersonAddIcon />} onClick={() => setCandidateFormOpen(true)}>
+            New candidate
+          </Button>
+          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setJobFormOpen(true)}>
+            Post a job
+          </Button>
+        </Stack>
+      )}
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} sx={{ p: 2 }}>
@@ -142,6 +161,9 @@ export function RecruitmentPage() {
                       </TableCell>
                       {canWrite && (
                         <TableCell align="right">
+                          <Button size="small" onClick={() => setToEdit(job)}>
+                            Edit
+                          </Button>
                           {job.status === 'OPEN' && (
                             <Button size="small" color="error" onClick={() => setToClose(job)}>
                               Close
@@ -171,6 +193,7 @@ export function RecruitmentPage() {
       </Paper>
 
       <JobPostingFormDialog open={jobFormOpen} onClose={() => setJobFormOpen(false)} />
+      <JobPostingFormDialog open={Boolean(toEdit)} job={toEdit} onClose={() => setToEdit(null)} />
       <CandidateFormDialog open={candidateFormOpen} onClose={() => setCandidateFormOpen(false)} />
 
       <ConfirmDialog

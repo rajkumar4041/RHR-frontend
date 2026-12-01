@@ -9,21 +9,19 @@ import {
   MenuItem,
   Paper,
   Stack,
-  Tab,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
-  Tabs,
   TextField,
   Tooltip,
   Typography,
 } from '@mui/material';
 import GroupAddIcon from '@mui/icons-material/GroupAddOutlined';
 import DownloadIcon from '@mui/icons-material/DownloadOutlined';
+import EditIcon from '@mui/icons-material/EditOutlined';
 import { humanize } from '@/lib/humanize';
-import { useHasAnyRole } from '@/features/auth/useRoles';
 import {
   useReferralPositions,
   useMyReferrals,
@@ -47,13 +45,11 @@ const STATUS_COLOR: Record<ReferralStatus, 'default' | 'info' | 'primary' | 'suc
   HIRED: 'success',
 };
 
+/**
+ * The standalone Refer page for employees without recruitment access.
+ * Hiring roles (admin / HR / recruiter) use the tabs inside Recruitment instead.
+ */
 export function ReferPage() {
-  const hasAnyRole = useHasAnyRole();
-  const canReview = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER');
-
-  const [tab, setTab] = useState(0);
-  const [referPosition, setReferPosition] = useState<ReferralPosition | null>(null);
-
   return (
     <Stack spacing={3}>
       <Box>
@@ -62,40 +58,32 @@ export function ReferPage() {
           Help us grow the team — refer great people for our open roles.
         </Typography>
       </Box>
+      <ReferTab />
+    </Stack>
+  );
+}
 
-      {canReview ? (
-        <>
-          <Tabs value={tab} onChange={(_, v) => setTab(v)}>
-            <Tab label="Refer a candidate" />
-            <Tab label="Referrals received" />
-          </Tabs>
-          {tab === 0 ? (
-            <ReferTab onRefer={setReferPosition} />
-          ) : (
-            <ReceivedTab />
-          )}
-        </>
-      ) : (
-        <ReferTab onRefer={setReferPosition} />
-      )}
+/** Open positions + the current employee's own referrals (self-contained, owns its dialog). */
+export function ReferTab() {
+  const positions = useReferralPositions();
+  const mine = useMyReferrals();
+  const download = useDownloadReferralResume();
+  const [referPosition, setReferPosition] = useState<ReferralPosition | null>(null);
+  const [editReferral, setEditReferral] = useState<Referral | null>(null);
+  const onRefer = (p: ReferralPosition) => setReferPosition(p);
 
+  return (
+    <Stack spacing={3}>
       <ReferralFormDialog
         open={Boolean(referPosition)}
         position={referPosition}
         onClose={() => setReferPosition(null)}
       />
-    </Stack>
-  );
-}
-
-/** Open positions + the current employee's own referrals. */
-function ReferTab({ onRefer }: { onRefer: (p: ReferralPosition) => void }) {
-  const positions = useReferralPositions();
-  const mine = useMyReferrals();
-  const download = useDownloadReferralResume();
-
-  return (
-    <Stack spacing={3}>
+      <ReferralFormDialog
+        open={Boolean(editReferral)}
+        referral={editReferral}
+        onClose={() => setEditReferral(null)}
+      />
       <Box>
         <Typography variant="h6" sx={{ mb: 1.5 }}>
           Active positions
@@ -173,6 +161,7 @@ function ReferTab({ onRefer }: { onRefer: (p: ReferralPosition) => void }) {
                   <TableCell>Position</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell align="right">Resume</TableCell>
+                  <TableCell align="right">Edit</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -199,6 +188,13 @@ function ReferTab({ onRefer }: { onRefer: (p: ReferralPosition) => void }) {
                         </Typography>
                       )}
                     </TableCell>
+                    <TableCell align="right">
+                      <Tooltip title="Edit referral" arrow>
+                        <IconButton size="small" onClick={() => setEditReferral(r)}>
+                          <EditIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -211,18 +207,24 @@ function ReferTab({ onRefer }: { onRefer: (p: ReferralPosition) => void }) {
 }
 
 /** Hiring team: all referrals with a position filter + status management. */
-function ReceivedTab() {
+export function ReceivedTab() {
   const positions = useReferralPositions();
   const [jobPostingId, setJobPostingId] = useState('');
   const received = useReceivedReferrals(jobPostingId || undefined);
   const updateStatus = useUpdateReferralStatus();
   const download = useDownloadReferralResume();
+  const [editReferral, setEditReferral] = useState<Referral | null>(null);
 
   const rows = received.data ?? [];
   const positionOptions = useMemo(() => positions.data ?? [], [positions.data]);
 
   return (
     <Stack spacing={2}>
+      <ReferralFormDialog
+        open={Boolean(editReferral)}
+        referral={editReferral}
+        onClose={() => setEditReferral(null)}
+      />
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
         <TextField
           select
@@ -266,6 +268,7 @@ function ReceivedTab() {
                 <TableCell align="right">Exp.</TableCell>
                 <TableCell>Status</TableCell>
                 <TableCell align="right">Resume</TableCell>
+                <TableCell align="right">Edit</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -325,6 +328,13 @@ function ReceivedTab() {
                         —
                       </Typography>
                     )}
+                  </TableCell>
+                  <TableCell align="right">
+                    <Tooltip title="Edit referral" arrow>
+                      <IconButton size="small" onClick={() => setEditReferral(r)}>
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
                   </TableCell>
                 </TableRow>
               ))}

@@ -50,7 +50,7 @@ export function AppRouter() {
         <Route
           path="/recruitment"
           element={
-            <RoleRoute roles={['COMPANY_ADMIN', 'HR_MANAGER', 'RECRUITER']}>
+            <RoleRoute roles={['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER']}>
               <RecruitmentPage />
             </RoleRoute>
           }

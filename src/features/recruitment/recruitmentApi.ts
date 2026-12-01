@@ -50,6 +50,15 @@ export function useCreateJobPosting() {
   });
 }
 
+export function useUpdateJobPosting(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: JobPostingPayload) =>
+      unwrap(await http.put<ApiResponse<JobPosting>>(`/recruitment/jobs/${id}`, payload)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: recruitmentKeys.all }),
+  });
+}
+
 export function useCloseJobPosting() {
   const qc = useQueryClient();
   return useMutation({

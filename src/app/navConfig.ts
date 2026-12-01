@@ -21,6 +21,8 @@ export interface NavItem {
   icon: SvgIconComponent;
   /** If set, only shown when the user has at least one of these roles. */
   roles?: string[];
+  /** If set, hidden when the user has any of these roles (e.g. it lives elsewhere for them). */
+  hideForRoles?: string[];
   /** Platform-owner item — shown only to the SUPER_ADMIN; hidden from company users. */
   platformOnly?: boolean;
   /** Module not yet implemented — routes to a "coming soon" placeholder. */
@@ -34,8 +36,9 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Attendance', to: '/attendance', icon: AccessTimeIcon },
   { label: 'Leave', to: '/leave', icon: EventNoteIcon },
   { label: 'Payroll', to: '/payroll', icon: PaymentsIcon },
-  { label: 'Recruitment', to: '/recruitment', icon: WorkIcon, roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'RECRUITER'] },
-  { label: 'Refer', to: '/refer', icon: GroupAddIcon },
+  { label: 'Recruitment', to: '/recruitment', icon: WorkIcon, roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER'] },
+  // Hiring roles get Refer + Referrals received as tabs inside Recruitment instead.
+  { label: 'Refer', to: '/refer', icon: GroupAddIcon, hideForRoles: ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER'] },
   { label: 'Performance', to: '/performance', icon: TrendingUpIcon },
   { label: 'Expenses', to: '/expense', icon: ReceiptIcon },
   { label: 'Assets', to: '/assets', icon: DevicesIcon },
@@ -63,6 +66,7 @@ export function visibleNav(roles: string[]): NavItem[] {
   return NAV_ITEMS.filter((item) => {
     if (item.platformOnly) return isPlatform;
     if (isPlatform) return false;
+    if (item.hideForRoles && item.hideForRoles.some((r) => roles.includes(r))) return false;
     return !item.roles || item.roles.some((r) => roles.includes(r));
   });
 }
