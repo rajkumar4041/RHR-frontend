@@ -130,7 +130,10 @@ export function AppLayout() {
             </ListItemButton>
           );
         })}
-        <ListItemButton onClick={openHelp} sx={{ mb: 0.5 }}>
+      </List>
+      {/* Pinned just above the user card */}
+      <List sx={{ px: 1.5, pb: 0.5 }}>
+        <ListItemButton onClick={openHelp}>
           <ListItemIcon sx={{ minWidth: 38 }}>
             <HelpIcon fontSize="small" />
           </ListItemIcon>

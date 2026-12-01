@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useState } from 'react';
-import { useMySupport, type SupportRequest } from './supportApi';
+import { useMySupport, useDownloadSupportDocument, type SupportRequest } from './supportApi';
 import { SupportDialog } from './SupportDialog';
 
 const STATUS_COLOR: Record<SupportRequest['status'], 'warning' | 'info' | 'success' | 'default'> = {
@@ -27,6 +27,7 @@ const STATUS_COLOR: Record<SupportRequest['status'], 'warning' | 'info' | 'succe
 /** A company's support requests raised to the RHR platform (tracked in the Helpdesk tab). */
 export function MySupportRequests() {
   const { data } = useMySupport();
+  const download = useDownloadSupportDocument('own');
   const [open, setOpen] = useState(false);
   const requests = data ?? [];
 
@@ -75,7 +76,15 @@ export function MySupportRequests() {
                   )}
                 </TableCell>
                 <TableCell>
-                  {r.documentUrl ? (
+                  {r.hasDocument ? (
+                    <Link
+                      component="button"
+                      type="button"
+                      onClick={() => download.mutate({ id: r.id, name: r.documentName })}
+                    >
+                      Download
+                    </Link>
+                  ) : r.documentUrl ? (
                     <Link href={r.documentUrl} target="_blank" rel="noopener">
                       View
                     </Link>

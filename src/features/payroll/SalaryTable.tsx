@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   CircularProgress,
+  Menu,
   MenuItem,
   Paper,
   Stack,
@@ -19,20 +20,40 @@ import { useAllSalaries, type SalaryRow } from './payrollApi';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
+const HEADERS = [
+  'Employee Code', 'Name', 'Email', 'Basic', 'HRA', 'Allowances', 'Deductions', 'Gross', 'Net', 'Effective From',
+];
+const toCells = (r: SalaryRow): (string | number)[] => [
+  r.employeeCode, r.name, r.email, r.basic, r.hra, r.allowances, r.deductions, r.gross, r.net, r.effectiveFrom ?? '',
+];
+
+function saveBlob(content: BlobPart, type: string, filename: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 function toCsv(rows: SalaryRow[]): string {
-  const headers = [
-    'Employee Code', 'Name', 'Email', 'Basic', 'HRA', 'Allowances', 'Deductions', 'Gross', 'Net', 'Effective From',
-  ];
-  const esc = (v: string | number | null) => {
+  const esc = (v: string | number) => {
     const s = v == null ? '' : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const lines = rows.map((r) =>
-    [r.employeeCode, r.name, r.email, r.basic, r.hra, r.allowances, r.deductions, r.gross, r.net, r.effectiveFrom ?? '']
-      .map(esc)
-      .join(','),
-  );
-  return [headers.join(','), ...lines].join('\n');
+  const lines = rows.map((r) => toCells(r).map(esc).join(','));
+  return [HEADERS.join(','), ...lines].join('\n');
+}
+
+function toXls(rows: SalaryRow[]): string {
+  // Excel opens an HTML table saved as .xls.
+  const esc = (v: string | number) =>
+    String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const head = `<tr>${HEADERS.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>`;
+  const body = rows.map((r) => `<tr>${toCells(r).map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  return `<html><head><meta charset="utf-8"></head><body><table border="1">${head}${body}</table></body></html>`;
 }
 
 /** All-employee salaries with a search filter + CSV download. */
@@ -62,16 +83,31 @@ export function SalaryTable() {
     );
   }, [data, q, period]);
 
-  const download = () => {
-    const blob = new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `employee-salaries-${period.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+  const base = `employee-salaries-${period.toLowerCase()}-${new Date().toISOString().slice(0, 10)}`;
+
+  const download = async (format: 'csv' | 'xls' | 'pdf') => {
+    setMenuAnchor(null);
+    if (format === 'csv') {
+      saveBlob(toCsv(rows), 'text/csv;charset=utf-8', `${base}.csv`);
+    } else if (format === 'xls') {
+      saveBlob(toXls(rows), 'application/vnd.ms-excel', `${base}.xls`);
+    } else {
+      // Load the PDF library on demand to keep the main bundle small.
+      const { jsPDF } = await import('jspdf');
+      const { default: autoTable } = await import('jspdf-autotable');
+      const doc = new jsPDF({ orientation: 'landscape' });
+      doc.setFontSize(13);
+      doc.text(`Employee salaries (${period.toLowerCase()})`, 14, 14);
+      autoTable(doc, {
+        head: [HEADERS],
+        body: rows.map((r) => toCells(r).map(String)),
+        startY: 20,
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [79, 70, 229] },
+      });
+      doc.save(`${base}.pdf`);
+    }
   };
 
   return (
@@ -109,10 +145,15 @@ export function SalaryTable() {
             variant="outlined"
             startIcon={<DownloadIcon />}
             disabled={rows.length === 0}
-            onClick={download}
+            onClick={(e) => setMenuAnchor(e.currentTarget)}
           >
-            Download CSV
+            Download
           </Button>
+          <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
+            <MenuItem onClick={() => download('csv')}>CSV (.csv)</MenuItem>
+            <MenuItem onClick={() => download('xls')}>Excel (.xls)</MenuItem>
+            <MenuItem onClick={() => download('pdf')}>PDF (.pdf)</MenuItem>
+          </Menu>
         </Stack>
       </Stack>
 

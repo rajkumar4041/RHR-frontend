@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -169,6 +169,36 @@ export function ConfigurationPanel() {
   const themeColor = themeColorLocal ?? branding?.themeColor ?? '#4f46e5';
   const bgColor = bgColorLocal ?? branding?.loginBgColor ?? '#f3f4f6';
 
+  // Print header/footer text — edited locally, saved only on "Set".
+  const [printForm, setPrintForm] = useState({ hl: '', hc: '', hr: '', fl: '', fc: '', fr: '' });
+  const [printSaved, setPrintSaved] = useState(false);
+  useEffect(() => {
+    if (branding) {
+      setPrintForm({
+        hl: branding.printHeaderLeft ?? '',
+        hc: branding.printHeaderCenter ?? '',
+        hr: branding.printHeaderRight ?? '',
+        fl: branding.printFooterLeft ?? '',
+        fc: branding.printFooterCenter ?? '',
+        fr: branding.printFooterRight ?? '',
+      });
+    }
+  }, [branding]);
+  const setPrint = (k: keyof typeof printForm, v: string) =>
+    setPrintForm((f) => ({ ...f, [k]: v }));
+  const savePrint = () => {
+    saveMeta({
+      printHeaderLeft: printForm.hl.trim() || null,
+      printHeaderCenter: printForm.hc.trim() || null,
+      printHeaderRight: printForm.hr.trim() || null,
+      printFooterLeft: printForm.fl.trim() || null,
+      printFooterCenter: printForm.fc.trim() || null,
+      printFooterRight: printForm.fr.trim() || null,
+    });
+    setPrintSaved(true);
+    setTimeout(() => setPrintSaved(false), 2000);
+  };
+
 
   return (
     <Stack spacing={2.5} sx={{ maxWidth: 680 }}>
@@ -331,11 +361,11 @@ export function ConfigurationPanel() {
 
       {/* Print (payslip header/footer) */}
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', p: 3 }}>
-        <Stack spacing={2.5} key={branding ? 'loaded' : 'loading'}>
+        <Stack spacing={2.5}>
           <Typography variant="h6">Print configuration</Typography>
           <Typography variant="body2" color="text.secondary">
-            Header &amp; footer for printed payslips — set left / centre / right text, or upload an
-            image instead. Leave blank to use the defaults.
+            Header &amp; footer for printed payslips — set left / centre / right text, then press Set.
+            Or upload an image instead. Leave blank to use the defaults.
           </Typography>
           <Divider />
 
@@ -343,14 +373,11 @@ export function ConfigurationPanel() {
           <Typography variant="subtitle2">Header</Typography>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
             <TextField size="small" label="Left" fullWidth disabled={!canEdit}
-              defaultValue={branding?.printHeaderLeft ?? ''}
-              onBlur={(e) => saveMeta({ printHeaderLeft: e.target.value.trim() || null })} />
+              value={printForm.hl} onChange={(e) => setPrint('hl', e.target.value)} />
             <TextField size="small" label="Centre" fullWidth disabled={!canEdit}
-              defaultValue={branding?.printHeaderCenter ?? ''}
-              onBlur={(e) => saveMeta({ printHeaderCenter: e.target.value.trim() || null })} />
+              value={printForm.hc} onChange={(e) => setPrint('hc', e.target.value)} />
             <TextField size="small" label="Right" fullWidth disabled={!canEdit}
-              defaultValue={branding?.printHeaderRight ?? ''}
-              onBlur={(e) => saveMeta({ printHeaderRight: e.target.value.trim() || null })} />
+              value={printForm.hr} onChange={(e) => setPrint('hr', e.target.value)} />
           </Stack>
           <ImageUploader label="…or header image (overrides text)" kind="print-header"
             hasImage={!!branding?.hasPrintHeaderImage} slug={slug} canEdit={canEdit} />
@@ -361,17 +388,27 @@ export function ConfigurationPanel() {
           <Typography variant="subtitle2">Footer</Typography>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
             <TextField size="small" label="Left" fullWidth disabled={!canEdit}
-              defaultValue={branding?.printFooterLeft ?? ''}
-              onBlur={(e) => saveMeta({ printFooterLeft: e.target.value.trim() || null })} />
+              value={printForm.fl} onChange={(e) => setPrint('fl', e.target.value)} />
             <TextField size="small" label="Centre" fullWidth disabled={!canEdit}
-              defaultValue={branding?.printFooterCenter ?? ''}
-              onBlur={(e) => saveMeta({ printFooterCenter: e.target.value.trim() || null })} />
+              value={printForm.fc} onChange={(e) => setPrint('fc', e.target.value)} />
             <TextField size="small" label="Right" fullWidth disabled={!canEdit}
-              defaultValue={branding?.printFooterRight ?? ''}
-              onBlur={(e) => saveMeta({ printFooterRight: e.target.value.trim() || null })} />
+              value={printForm.fr} onChange={(e) => setPrint('fr', e.target.value)} />
           </Stack>
           <ImageUploader label="…or footer image (overrides text)" kind="print-footer"
             hasImage={!!branding?.hasPrintFooterImage} slug={slug} canEdit={canEdit} />
+
+          {canEdit && (
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              <Button variant="contained" onClick={savePrint} disabled={updateMeta.isPending}>
+                {updateMeta.isPending ? 'Saving…' : 'Set'}
+              </Button>
+              {printSaved && (
+                <Typography variant="caption" color="success.main">
+                  Saved
+                </Typography>
+              )}
+            </Stack>
+          )}
         </Stack>
       </Paper>
     </Stack>

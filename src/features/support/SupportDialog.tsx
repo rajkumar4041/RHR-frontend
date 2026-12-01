@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Alert,
+  Box,
   Button,
   Dialog,
   DialogActions,
@@ -10,22 +11,27 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import UploadIcon from '@mui/icons-material/UploadFileOutlined';
+import ClearIcon from '@mui/icons-material/ClearOutlined';
 import { useRaiseSupport } from './supportApi';
 import { errorMessage } from '@/lib/axios';
 
-/** Help & support — raise a query to the platform provider (title, description, optional document). */
+/** Help & support — raise a query to the platform provider (title, description, optional document link or upload). */
 export function SupportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const raise = useRaiseSupport();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [documentUrl, setDocumentUrl] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const close = () => {
     setTitle('');
     setDescription('');
     setDocumentUrl('');
+    setFile(null);
     setError(null);
     setDone(false);
     onClose();
@@ -38,6 +44,7 @@ export function SupportDialog({ open, onClose }: { open: boolean; onClose: () =>
         title: title.trim(),
         description: description.trim() || undefined,
         documentUrl: documentUrl.trim() || undefined,
+        file,
       });
       setDone(true);
     } catch (err) {
@@ -73,9 +80,38 @@ export function SupportDialog({ open, onClose }: { open: boolean; onClose: () =>
               value={documentUrl}
               onChange={(e) => setDocumentUrl(e.target.value)}
               placeholder="https://… a screenshot or doc"
-              helperText="Attach a link to a document or screenshot if it helps"
               fullWidth
             />
+            {/* Or upload a document */}
+            <Box>
+              <input
+                ref={inputRef}
+                type="file"
+                hidden
+                onChange={(e) => {
+                  setFile(e.target.files?.[0] ?? null);
+                  e.target.value = '';
+                }}
+              />
+              <Stack direction="row" spacing={1.5} alignItems="center">
+                <Button variant="outlined" size="small" startIcon={<UploadIcon />} onClick={() => inputRef.current?.click()}>
+                  Upload a document
+                </Button>
+                {file && (
+                  <Stack direction="row" spacing={0.5} alignItems="center">
+                    <Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 220 }}>
+                      {file.name}
+                    </Typography>
+                    <Button size="small" color="inherit" startIcon={<ClearIcon fontSize="small" />} onClick={() => setFile(null)}>
+                      Remove
+                    </Button>
+                  </Stack>
+                )}
+              </Stack>
+              <Typography variant="caption" color="text.secondary">
+                Attach a link or upload a file (screenshot, PDF, doc).
+              </Typography>
+            </Box>
           </Stack>
         )}
       </DialogContent>

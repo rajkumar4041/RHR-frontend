@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Box, Paper, Stack, Typography } from '@mui/material';
+import { Box, Link, Paper, Stack, Typography } from '@mui/material';
+import HelpIcon from '@mui/icons-material/HelpOutlineRounded';
 import rhrLogo from '@/assets/rhr-logo-trimmed.png';
 import {
   companySlugFromUrl,
@@ -146,6 +147,15 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
             </Typography>
           )}
           {children}
+          <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center" sx={{ mt: 2.5 }}>
+            <HelpIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+            <Typography variant="caption" color="text.secondary">
+              Need help?{' '}
+              <Link href="mailto:rhrplatform@gmail.com?subject=RHR%20Help%20%26%20support" underline="hover">
+                Contact support
+              </Link>
+            </Typography>
+          </Stack>
         </Paper>
       </Stack>
     </Box>

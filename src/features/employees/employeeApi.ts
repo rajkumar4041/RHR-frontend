@@ -21,6 +21,117 @@ export const orgKeys = {
   designations: ['org', 'designations'] as const,
 };
 
+// --- Employee documents ---------------------------------------------------
+export interface EmployeeDocument {
+  id: string;
+  category: string;
+  name: string;
+  contentType: string | null;
+  fileSize: number | null;
+  createdAt: string;
+}
+
+export function useEmployeeDocuments(employeeId?: string) {
+  return useQuery({
+    enabled: Boolean(employeeId),
+    queryKey: [...employeeKeys.all, employeeId, 'documents'],
+    queryFn: async () =>
+      unwrap(await http.get<ApiResponse<EmployeeDocument[]>>(`/employees/${employeeId}/documents`)),
+  });
+}
+
+export function useUploadEmployeeDocument(employeeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ category, name, file }: { category: string; name?: string; file: File }) => {
+      const form = new FormData();
+      form.append('category', category);
+      if (name) form.append('name', name);
+      form.append('file', file);
+      return unwrap(await http.post<ApiResponse<EmployeeDocument>>(`/employees/${employeeId}/documents`, form));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...employeeKeys.all, employeeId, 'documents'] }),
+  });
+}
+
+export function useDeleteEmployeeDocument(employeeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (docId: string) => {
+      await http.delete(`/employees/${employeeId}/documents/${docId}`);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...employeeKeys.all, employeeId, 'documents'] }),
+  });
+}
+
+export function useDownloadEmployeeDocument(employeeId: string) {
+  return useMutation({
+    mutationFn: async (doc: { id: string; name: string }) => {
+      const res = await http.get<Blob>(`/employees/${employeeId}/documents/${doc.id}`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = doc.name || 'document';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    },
+  });
+}
+
+// --- Company-wide documents view -----------------------------------------
+export interface DocumentWithEmployee {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  employeeCode: string | null;
+  category: string;
+  name: string;
+  contentType: string | null;
+  fileSize: number | null;
+  createdAt: string;
+}
+
+/** Admin/HR: every document in the company, optionally filtered to one employee. */
+export function useAllDocuments(employeeId?: string, enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: ['documents', 'all', employeeId ?? 'ALL'],
+    queryFn: async () => {
+      const qs = employeeId ? `?employeeId=${employeeId}` : '';
+      return unwrap(await http.get<ApiResponse<DocumentWithEmployee[]>>(`/documents${qs}`));
+    },
+  });
+}
+
+/** Employee: only the current user's own documents. */
+export function useMyDocuments(enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: ['documents', 'me'],
+    queryFn: async () =>
+      unwrap(await http.get<ApiResponse<EmployeeDocument[]>>('/documents/me')),
+  });
+}
+
+/** Download a document from the company-wide view (admin/HR or owner). */
+export function useDownloadDocument() {
+  return useMutation({
+    mutationFn: async (doc: { id: string; name: string }) => {
+      const res = await http.get<Blob>(`/documents/${doc.id}`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = doc.name || 'document';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    },
+  });
+}
+
 interface ListParams {
   page: number;
   size: number;

@@ -15,6 +15,7 @@ import {
   Typography,
 } from '@mui/material';
 import { usePlatformSupport, useRespondSupport } from './platformApi';
+import { useDownloadSupportDocument } from '@/features/support/supportApi';
 
 const STATUS_COLOR: Record<string, 'warning' | 'info' | 'success' | 'default'> = {
   OPEN: 'warning',
@@ -26,6 +27,7 @@ const STATUS_COLOR: Record<string, 'warning' | 'info' | 'success' | 'default'> =
 export function PlatformSupportPage() {
   const { data: support, isLoading } = usePlatformSupport();
   const respond = useRespondSupport();
+  const download = useDownloadSupportDocument('platform');
   const items = support ?? [];
 
   return (
@@ -79,7 +81,15 @@ export function PlatformSupportPage() {
                       )}
                     </TableCell>
                     <TableCell>
-                      {s.documentUrl ? (
+                      {s.hasDocument ? (
+                        <Link
+                          component="button"
+                          type="button"
+                          onClick={() => download.mutate({ id: s.id, name: s.documentName })}
+                        >
+                          Download
+                        </Link>
+                      ) : s.documentUrl ? (
                         <Link href={s.documentUrl} target="_blank" rel="noopener">
                           View
                         </Link>

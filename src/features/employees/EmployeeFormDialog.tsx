@@ -7,12 +7,15 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   MenuItem,
   Stack,
   TextField,
+  Typography,
 } from '@mui/material';
 import { humanize } from '@/lib/humanize';
 import { useCreateEmployee, useDepartments, useDesignations, useUpdateEmployee } from './employeeApi';
+import { EmployeeDocuments } from './EmployeeDocuments';
 import { EMPLOYMENT_STATUSES, type Employee, type EmployeePayload } from '@/types/employee';
 import { errorMessage } from '@/lib/axios';
 import { useState } from 'react';
@@ -140,6 +143,17 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
                 ))}
               </TextField>
             </Stack>
+
+            {editing && employee ? (
+              <>
+                <Divider />
+                <EmployeeDocuments employeeId={employee.id} />
+              </>
+            ) : (
+              <Typography variant="caption" color="text.secondary">
+                Save the employee first, then edit them to attach documents (Aadhaar, offer letter, etc.).
+              </Typography>
+            )}
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>

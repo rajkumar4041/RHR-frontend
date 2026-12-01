@@ -121,6 +121,8 @@ export interface PlatformSupportItem {
   title: string;
   description: string | null;
   documentUrl: string | null;
+  hasDocument: boolean;
+  documentName: string | null;
   status: string;
   response: string | null;
   createdAt: string;

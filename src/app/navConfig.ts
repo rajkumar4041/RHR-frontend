@@ -11,6 +11,7 @@ import SupportIcon from '@mui/icons-material/SupportAgentOutlined';
 import CreditCardIcon from '@mui/icons-material/CreditCardOutlined';
 import BarChartIcon from '@mui/icons-material/BarChartOutlined';
 import ShieldIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
+import FolderIcon from '@mui/icons-material/FolderCopyOutlined';
 import type { SvgIconComponent } from '@mui/icons-material';
 
 export interface NavItem {
@@ -28,6 +29,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', to: '/', icon: DashboardIcon },
   { label: 'Employees', to: '/employees', icon: PeopleIcon },
+  { label: 'Documents', to: '/documents', icon: FolderIcon },
   { label: 'Attendance', to: '/attendance', icon: AccessTimeIcon },
   { label: 'Leave', to: '/leave', icon: EventNoteIcon },
   { label: 'Payroll', to: '/payroll', icon: PaymentsIcon },
