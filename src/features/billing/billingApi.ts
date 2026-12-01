@@ -42,6 +42,15 @@ export function useChangePlan() {
   });
 }
 
+/** Ask the platform owner to change the plan (emails them the company details). */
+export function useRequestPlanChange() {
+  return useMutation({
+    mutationFn: async (body: { planCode: string; billingCycle: string }) => {
+      await http.post('/billing/subscription/request-plan-change', body);
+    },
+  });
+}
+
 export function useCancelSubscription() {
   const qc = useQueryClient();
   return useMutation({

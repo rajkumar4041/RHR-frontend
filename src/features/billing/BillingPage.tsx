@@ -81,7 +81,7 @@ export function BillingPage() {
             {canManage && (
               <Stack direction="row" spacing={1.5} alignItems="flex-start">
                 <Button variant="outlined" onClick={() => setChangeOpen(true)}>
-                  Change plan
+                  Contact to change plan
                 </Button>
                 <Button
                   color="error"

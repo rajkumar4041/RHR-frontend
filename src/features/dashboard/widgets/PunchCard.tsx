@@ -1,4 +1,4 @@
-import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import FingerprintIcon from '@mui/icons-material/Fingerprint';
 import { useMyDay, usePunch } from '@/features/attendance/attendanceApi';
 import type { HomeData } from '../dashboardApi';
@@ -64,20 +64,6 @@ export function PunchCard({ home }: { home?: HomeData }) {
           </Button>
         )}
       </Stack>
-
-      {canPunch && punches.length > 0 && (
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
-          {punches.map((p) => (
-            <Chip
-              key={p.id}
-              size="small"
-              variant="outlined"
-              color={p.type === 'IN' ? 'primary' : 'default'}
-              label={`${p.type === 'IN' ? 'In' : 'Out'} ${time(p.punchAt)}`}
-            />
-          ))}
-        </Stack>
-      )}
     </Paper>
   );
 }
