@@ -37,7 +37,7 @@ export function MyTeamPage() {
   const hasAnyRole = useHasAnyRole();
   const canAddDepartment = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER');
   // Only company-wide-visibility roles may see the whole org hierarchy.
-  const canSeeWholeCompany = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE');
+  const canSeeWholeCompany = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER');
 
   const { data, isLoading } = useOrgChart();
   const [view, setView] = useState<View>('team');
