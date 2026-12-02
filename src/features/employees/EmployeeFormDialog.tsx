@@ -8,7 +8,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Checkbox,
   Divider,
+  FormControlLabel,
   IconButton,
   MenuItem,
   Stack,
@@ -89,6 +91,7 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
       designationId: employee?.designationId ?? '',
       dateOfJoining: employee?.dateOfJoining ?? '',
       employmentStatus: employee?.employmentStatus ?? 'ACTIVE',
+      createLogin: true,
       // Optional salary (create only).
       salBasic: '',
       salHra: '',
@@ -110,6 +113,7 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
         designationId: values.designationId || null,
         dateOfJoining: values.dateOfJoining || null,
         employmentStatus: values.employmentStatus,
+        createLogin: values.createLogin,
       };
       try {
         if (editing) {
@@ -141,7 +145,7 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
     },
   });
 
-  const text = (name: keyof typeof formik.values) => ({
+  const text = <K extends keyof typeof formik.values>(name: K) => ({
     name,
     value: formik.values[name],
     onChange: formik.handleChange,
@@ -207,6 +211,25 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
               </>
             ) : (
               <>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={formik.values.createLogin}
+                      onChange={(e) => formik.setFieldValue('createLogin', e.target.checked)}
+                    />
+                  }
+                  label={
+                    <Stack>
+                      <Typography variant="body2" fontWeight={600}>
+                        Create login & email a set-password link
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        The employee gets an email to set their password, then can sign in.
+                      </Typography>
+                    </Stack>
+                  }
+                />
+
                 <Divider />
                 <Typography variant="subtitle2" fontWeight={700}>
                   Salary structure (optional)

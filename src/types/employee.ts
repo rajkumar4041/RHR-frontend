@@ -38,6 +38,8 @@ export interface EmployeePayload {
   reportingManagerId?: string | null;
   dateOfJoining?: string | null;
   employmentStatus?: EmploymentStatus;
+  /** On create, provision a login and email a set-password link. */
+  createLogin?: boolean;
 }
 
 export interface PageResult<T> {
