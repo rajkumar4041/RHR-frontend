@@ -20,6 +20,7 @@ export interface SalaryStructure {
   basic: number;
   hra: number;
   allowances: number;
+  variable: number;
   deductions: number;
   effectiveFrom: string;
   active: boolean;
@@ -36,6 +37,7 @@ export interface SalaryStructurePayload {
   basic: number;
   hra: number;
   allowances: number;
+  variable: number;
   deductions: number;
   effectiveFrom: string;
 }

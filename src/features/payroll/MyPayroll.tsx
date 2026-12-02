@@ -145,6 +145,7 @@ export function MyPayroll() {
               <Row label="Basic" value={inr(bd.basic)} />
               <Row label="HRA" value={inr(bd.hra)} />
               <Row label="Allowances" value={inr(bd.allowances)} />
+              {bd.variable > 0 && <Row label="Variable" value={inr(bd.variable)} />}
               <Divider sx={{ my: 0.5 }} />
               <Row label="Gross" value={inr(bd.gross)} strong />
               <Row label="Deductions" value={`- ${inr(bd.deductions)}`} />

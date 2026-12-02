@@ -28,6 +28,7 @@ const schema = Yup.object({
   basic: Yup.number().typeError('Enter a number').min(0, 'Must be ≥ 0').required('Required'),
   hra: Yup.number().typeError('Enter a number').min(0, 'Must be ≥ 0').required('Required'),
   allowances: Yup.number().typeError('Enter a number').min(0, 'Must be ≥ 0').required('Required'),
+  variable: Yup.number().typeError('Enter a number').min(0, 'Must be ≥ 0'),
   deductions: Yup.number().typeError('Enter a number').min(0, 'Must be ≥ 0').required('Required'),
   effectiveFrom: Yup.string().required('Required'),
 });
@@ -44,6 +45,7 @@ export function SalaryStructureDialog({ open, onClose }: Props) {
       basic: '',
       hra: '',
       allowances: '',
+      variable: '',
       deductions: '',
       effectiveFrom: '',
     },
@@ -55,6 +57,7 @@ export function SalaryStructureDialog({ open, onClose }: Props) {
         basic: Number(values.basic),
         hra: Number(values.hra),
         allowances: Number(values.allowances),
+        variable: Number(values.variable || 0),
         deductions: Number(values.deductions),
         effectiveFrom: values.effectiveFrom,
       };
@@ -100,6 +103,7 @@ export function SalaryStructureDialog({ open, onClose }: Props) {
               <TextField label="Basic" type="number" {...text('basic')} />
               <TextField label="HRA" type="number" {...text('hra')} />
               <TextField label="Allowances" type="number" {...text('allowances')} />
+              <TextField label="Variable" type="number" {...text('variable')} />
               <TextField label="Deductions" type="number" {...text('deductions')} />
             </Box>
             <TextField

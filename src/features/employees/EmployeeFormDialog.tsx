@@ -2,23 +2,46 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import {
   Alert,
+  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
+  IconButton,
+  MenuItem,
   Stack,
   TextField,
+  Tooltip,
   Typography,
 } from '@mui/material';
+import UploadIcon from '@mui/icons-material/UploadFileOutlined';
+import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import { SearchSelect } from '@/components/SearchSelect';
 import { humanize } from '@/lib/humanize';
-import { useCreateEmployee, useDepartments, useDesignations, useUpdateEmployee } from './employeeApi';
+import {
+  useCreateEmployee,
+  useDepartments,
+  useDesignations,
+  useUpdateEmployee,
+  useAdminUploadDocument,
+} from './employeeApi';
+import { useAssignSalaryStructure } from '@/features/payroll/payrollApi';
 import { EmployeeDocuments } from './EmployeeDocuments';
 import { EMPLOYMENT_STATUSES, type Employee, type EmployeePayload } from '@/types/employee';
 import { errorMessage } from '@/lib/axios';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+
+const DOC_CATEGORIES = [
+  { value: 'AADHAAR', label: 'Aadhaar' },
+  { value: 'PAN', label: 'PAN' },
+  { value: 'OFFER_LETTER', label: 'Offer letter' },
+  { value: 'INCREMENT_LETTER', label: 'Increment letter' },
+  { value: 'EXPERIENCE_LETTER', label: 'Experience letter' },
+  { value: 'CONTRACT', label: 'Contract' },
+  { value: 'OTHER', label: 'Other' },
+];
 
 interface Props {
   open: boolean;
@@ -40,9 +63,19 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
   const editing = Boolean(employee);
   const create = useCreateEmployee();
   const update = useUpdateEmployee(employee?.id ?? '');
+  const assignSalary = useAssignSalaryStructure();
+  const uploadDoc = useAdminUploadDocument();
   const { data: departments } = useDepartments();
   const { data: designations } = useDesignations();
   const [serverError, setServerError] = useState<string | null>(null);
+
+  // Optional, create-only: staged documents to upload after the employee exists.
+  const [docCategory, setDocCategory] = useState('AADHAAR');
+  const [stagedDocs, setStagedDocs] = useState<{ category: string; file: File }[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const stageDoc = (file?: File) => {
+    if (file) setStagedDocs((d) => [...d, { category: docCategory, file }]);
+  };
 
   const formik = useFormik({
     enableReinitialize: true,
@@ -56,6 +89,13 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
       designationId: employee?.designationId ?? '',
       dateOfJoining: employee?.dateOfJoining ?? '',
       employmentStatus: employee?.employmentStatus ?? 'ACTIVE',
+      // Optional salary (create only).
+      salBasic: '',
+      salHra: '',
+      salAllowances: '',
+      salVariable: '',
+      salDeductions: '',
+      salEffectiveFrom: '',
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -75,8 +115,25 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
         if (editing) {
           await update.mutateAsync(payload);
         } else {
-          await create.mutateAsync(payload);
+          const created = await create.mutateAsync(payload);
+          // Optional salary: only when a basic amount was entered.
+          if (Number(values.salBasic) > 0) {
+            await assignSalary.mutateAsync({
+              employeeId: created.id,
+              basic: Number(values.salBasic),
+              hra: Number(values.salHra || 0),
+              allowances: Number(values.salAllowances || 0),
+              variable: Number(values.salVariable || 0),
+              deductions: Number(values.salDeductions || 0),
+              effectiveFrom: values.salEffectiveFrom || new Date().toISOString().slice(0, 10),
+            });
+          }
+          // Optional documents: upload each staged file.
+          for (const d of stagedDocs) {
+            await uploadDoc.mutateAsync({ employeeId: created.id, category: d.category, file: d.file });
+          }
         }
+        setStagedDocs([]);
         onClose();
       } catch (err) {
         setServerError(errorMessage(err, 'Save failed'));
@@ -149,9 +206,81 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
                 <EmployeeDocuments employeeId={employee.id} />
               </>
             ) : (
-              <Typography variant="caption" color="text.secondary">
-                Save the employee first, then edit them to attach documents (Aadhaar, offer letter, etc.).
-              </Typography>
+              <>
+                <Divider />
+                <Typography variant="subtitle2" fontWeight={700}>
+                  Salary structure (optional)
+                </Typography>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)' }, gap: 2 }}>
+                  <TextField label="Basic" type="number" {...text('salBasic')} />
+                  <TextField label="HRA" type="number" {...text('salHra')} />
+                  <TextField label="Allowances" type="number" {...text('salAllowances')} />
+                  <TextField label="Variable" type="number" {...text('salVariable')} />
+                  <TextField label="Deductions" type="number" {...text('salDeductions')} />
+                  <TextField
+                    label="Effective from"
+                    type="date"
+                    InputLabelProps={{ shrink: true }}
+                    {...text('salEffectiveFrom')}
+                  />
+                </Box>
+                <Typography variant="caption" color="text.secondary">
+                  Enter a Basic amount to assign a salary now. Leave blank to skip.
+                </Typography>
+
+                <Divider />
+                <Typography variant="subtitle2" fontWeight={700}>
+                  Documents (optional)
+                </Typography>
+                <Stack direction="row" spacing={1.5} alignItems="center">
+                  <TextField
+                    select
+                    size="small"
+                    label="Type"
+                    value={docCategory}
+                    onChange={(e) => setDocCategory(e.target.value)}
+                    sx={{ minWidth: 180 }}
+                  >
+                    {DOC_CATEGORIES.map((c) => (
+                      <MenuItem key={c.value} value={c.value}>
+                        {c.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    hidden
+                    onChange={(e) => {
+                      stageDoc(e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                  <Button variant="outlined" startIcon={<UploadIcon />} onClick={() => fileRef.current?.click()}>
+                    Add file
+                  </Button>
+                </Stack>
+                {stagedDocs.length > 0 && (
+                  <Stack spacing={0.5}>
+                    {stagedDocs.map((d, i) => (
+                      <Stack key={i} direction="row" spacing={1} alignItems="center">
+                        <Typography variant="body2" sx={{ flex: 1 }} noWrap>
+                          {DOC_CATEGORIES.find((c) => c.value === d.category)?.label ?? d.category}: {d.file.name}
+                        </Typography>
+                        <Tooltip title="Remove" arrow>
+                          <IconButton
+                            size="small"
+                            color="error"
+                            onClick={() => setStagedDocs((s) => s.filter((_, idx) => idx !== i))}
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      </Stack>
+                    ))}
+                  </Stack>
+                )}
+              </>
             )}
           </Stack>
         </DialogContent>

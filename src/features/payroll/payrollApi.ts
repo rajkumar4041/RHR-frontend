@@ -47,6 +47,7 @@ export interface SalaryRow {
   basic: number;
   hra: number;
   allowances: number;
+  variable: number;
   deductions: number;
   gross: number;
   net: number;
@@ -119,6 +120,7 @@ export interface SalaryBreakdown {
   basic: number;
   hra: number;
   allowances: number;
+  variable: number;
   deductions: number;
   gross: number;
   net: number;

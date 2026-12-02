@@ -22,10 +22,10 @@ import { useAllSalaries, type SalaryRow } from './payrollApi';
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 const HEADERS = [
-  'Employee Code', 'Name', 'Email', 'Basic', 'HRA', 'Allowances', 'Deductions', 'Gross', 'Net', 'Effective From',
+  'Employee Code', 'Name', 'Email', 'Basic', 'HRA', 'Allowances', 'Variable', 'Deductions', 'Gross', 'Net', 'Effective From',
 ];
 const toCells = (r: SalaryRow): (string | number)[] => [
-  r.employeeCode, r.name, r.email, r.basic, r.hra, r.allowances, r.deductions, r.gross, r.net, r.effectiveFrom ?? '',
+  r.employeeCode, r.name, r.email, r.basic, r.hra, r.allowances, r.variable, r.deductions, r.gross, r.net, r.effectiveFrom ?? '',
 ];
 
 function saveBlob(content: BlobPart, type: string, filename: string) {
@@ -70,6 +70,7 @@ export function SalaryTable() {
       basic: r.basic * mult,
       hra: r.hra * mult,
       allowances: r.allowances * mult,
+      variable: r.variable * mult,
       deductions: r.deductions * mult,
       gross: r.gross * mult,
       net: r.net * mult,
@@ -175,6 +176,7 @@ export function SalaryTable() {
               <TableCell align="right">Basic</TableCell>
               <TableCell align="right">HRA</TableCell>
               <TableCell align="right">Allowances</TableCell>
+              <TableCell align="right">Variable</TableCell>
               <TableCell align="right">Deductions</TableCell>
               <TableCell align="right">Gross</TableCell>
               <TableCell align="right">Net</TableCell>
@@ -194,6 +196,7 @@ export function SalaryTable() {
                 <TableCell align="right">{inr(r.basic)}</TableCell>
                 <TableCell align="right">{inr(r.hra)}</TableCell>
                 <TableCell align="right">{inr(r.allowances)}</TableCell>
+                <TableCell align="right">{inr(r.variable)}</TableCell>
                 <TableCell align="right">{inr(r.deductions)}</TableCell>
                 <TableCell align="right">{inr(r.gross)}</TableCell>
                 <TableCell align="right">
