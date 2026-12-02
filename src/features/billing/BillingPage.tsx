@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Box,
   Button,
   Chip,
   CircularProgress,
+  LinearProgress,
   Paper,
   Stack,
   Table,
@@ -34,6 +35,67 @@ const STATUS_COLOR: Record<InvoiceStatus, 'default' | 'warning' | 'success' | 'e
   VOID: 'default',
 };
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Live trial countdown — days plus a ticking HH:MM:SS until the trial ends. */
+function TrialCountdown({ endsAt }: { endsAt: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const end = new Date(endsAt).getTime();
+  const ms = Math.max(0, end - now);
+  const ended = end <= now;
+  const days = Math.floor(ms / 86_400_000);
+  const hours = Math.floor((ms % 86_400_000) / 3_600_000);
+  const mins = Math.floor((ms % 3_600_000) / 60_000);
+  const secs = Math.floor((ms % 60_000) / 1_000);
+  // Progress across a nominal 14-day trial window.
+  const pct = Math.min(100, Math.max(0, (ms / (14 * 86_400_000)) * 100));
+
+  return (
+    <Paper
+      elevation={0}
+      sx={{
+        border: '1px solid',
+        borderColor: ended ? 'error.main' : 'primary.main',
+        bgcolor: 'action.hover',
+        borderRadius: 3,
+        p: 3,
+      }}
+    >
+      <Typography variant="overline" color="text.secondary">
+        Free trial
+      </Typography>
+      {ended ? (
+        <Typography variant="h5" color="error.main" fontWeight={800}>
+          Your trial has ended
+        </Typography>
+      ) : (
+        <>
+          <Stack direction="row" spacing={1} alignItems="baseline" sx={{ mt: 0.5 }}>
+            <Typography variant="h4" fontWeight={800} color="primary.main">
+              {days}
+            </Typography>
+            <Typography variant="h6" color="text.secondary">
+              {days === 1 ? 'day' : 'days'} left
+            </Typography>
+            <Typography variant="h6" sx={{ ml: 1, fontVariantNumeric: 'tabular-nums' }}>
+              {days}d {pad(hours)}:{pad(mins)}:{pad(secs)}
+            </Typography>
+          </Stack>
+          <LinearProgress variant="determinate" value={pct} sx={{ mt: 1.5, height: 8, borderRadius: 4 }} />
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            Trial ends on {new Date(endsAt).toLocaleString()}
+          </Typography>
+        </>
+      )}
+    </Paper>
+  );
+}
+
 export function BillingPage() {
   const canManage = useHasAnyRole()('COMPANY_ADMIN', 'FINANCE_MANAGER');
   const { data: sub, isLoading: subLoading } = useSubscription();
@@ -54,6 +116,12 @@ export function BillingPage() {
         <Typography variant="h4">Billing</Typography>
         <Typography color="text.secondary">Subscription and invoices</Typography>
       </Box>
+
+      {(() => {
+        // Show the trial countdown whenever the trial end is still in the future.
+        const end = sub?.trialEndsAt;
+        return end && new Date(end).getTime() > Date.now() ? <TrialCountdown endsAt={end} /> : null;
+      })()}
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', p: 3 }}>
         {subLoading ? (
