@@ -33,7 +33,6 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', to: '/', icon: DashboardIcon },
   { label: 'Employees', to: '/employees', icon: PeopleIcon },
-  { label: 'My Team', to: '/my-team', icon: AccountTreeIcon },
   { label: 'Documents', to: '/documents', icon: FolderIcon },
   { label: 'Attendance', to: '/attendance', icon: AccessTimeIcon },
   { label: 'Leave', to: '/leave', icon: EventNoteIcon },
@@ -42,6 +41,7 @@ export const NAV_ITEMS: NavItem[] = [
   // Hiring roles get Refer + Referrals received as tabs inside Recruitment instead.
   { label: 'Refer', to: '/refer', icon: GroupAddIcon, hideForRoles: ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER'] },
   { label: 'Performance', to: '/performance', icon: TrendingUpIcon },
+  { label: 'My Team', to: '/my-team', icon: AccountTreeIcon },
   { label: 'Expenses', to: '/expense', icon: ReceiptIcon },
   { label: 'Assets', to: '/assets', icon: DevicesIcon },
   { label: 'Helpdesk', to: '/helpdesk', icon: SupportIcon },
