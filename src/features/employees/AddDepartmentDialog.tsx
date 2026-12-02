@@ -31,14 +31,13 @@ export function AddDepartmentDialog({ open, onClose, onCreated, withManager }: P
   const [managerId, setManagerId] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  // The manager picker includes everyone, company admins included.
   const employeeOptions = useMemo(
     () =>
-      (employees.data?.content ?? [])
-        .filter((e) => !e.isCompanyAdmin)
-        .map((e) => ({
-          value: e.id,
-          label: `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode || e.email,
-        })),
+      (employees.data?.content ?? []).map((e) => ({
+        value: e.id,
+        label: `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode || e.email,
+      })),
     [employees.data],
   );
 

@@ -175,14 +175,13 @@ function ManageDepartmentDialog({ department, onClose }: { department: Departmen
         })),
     [employees.data, memberIds, managerId],
   );
+  // Managers can be anyone, including a company admin.
   const managerOptions = useMemo(
     () =>
-      (employees.data?.content ?? [])
-        .filter((e) => !e.isCompanyAdmin)
-        .map((e) => ({
-          value: e.id,
-          label: `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode || e.email,
-        })),
+      (employees.data?.content ?? []).map((e) => ({
+        value: e.id,
+        label: `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode || e.email,
+      })),
     [employees.data],
   );
 
