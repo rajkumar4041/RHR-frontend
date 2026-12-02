@@ -102,7 +102,9 @@ export function DashboardCalendar({ employeeId }: { employeeId?: string | null }
     const map = new Map<string, string[]>();
     for (const p of rangePunches ?? []) {
       const list = map.get(p.workDate) ?? [];
-      list.push(new Date(p.punchAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toLowerCase());
+      const t = new Date(p.punchAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toLowerCase();
+      // ⚡ marks a swipe pushed by a device (biometric/card/face machine).
+      list.push(p.source === 'DEVICE' ? `${t} ⚡` : t);
       map.set(p.workDate, list);
     }
     return map;

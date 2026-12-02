@@ -54,10 +54,13 @@ export function useCheckOut() {
 }
 
 // --- Self punch (multiple in/out per day) ---------------------------------
+export type PunchSource = 'SELF' | 'DEVICE';
+
 export interface PunchItem {
   id: string;
   punchAt: string;
   type: 'IN' | 'OUT';
+  source: PunchSource;
 }
 
 export interface DayPunches {
@@ -74,6 +77,7 @@ export interface RangePunch {
   workDate: string;
   punchAt: string;
   type: 'IN' | 'OUT';
+  source: PunchSource;
 }
 
 /** All punch events in a date range — for the calendar's per-day "raw swipes". */

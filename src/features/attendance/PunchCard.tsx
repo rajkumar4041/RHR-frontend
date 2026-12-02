@@ -6,10 +6,12 @@ import {
   Divider,
   Paper,
   Stack,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import LoginIcon from '@mui/icons-material/LoginOutlined';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
+import SensorsIcon from '@mui/icons-material/SensorsOutlined';
 import { useMyDay, usePunch } from './attendanceApi';
 
 const STATUS_COLOR: Record<string, 'success' | 'warning' | 'error' | 'default'> = {
@@ -83,13 +85,19 @@ export function PunchCard() {
           <Divider sx={{ my: 2 }} />
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             {data.punches.map((p) => (
-              <Chip
+              <Tooltip
                 key={p.id}
-                size="small"
-                variant="outlined"
-                color={p.type === 'IN' ? 'primary' : 'default'}
-                label={`${p.type === 'IN' ? 'In' : 'Out'} ${time(p.punchAt)}`}
-              />
+                arrow
+                title={p.source === 'DEVICE' ? 'Punched on a device' : 'Self check-in'}
+              >
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  color={p.type === 'IN' ? 'primary' : 'default'}
+                  icon={p.source === 'DEVICE' ? <SensorsIcon /> : undefined}
+                  label={`${p.type === 'IN' ? 'In' : 'Out'} ${time(p.punchAt)}`}
+                />
+              </Tooltip>
             ))}
           </Stack>
         </>
