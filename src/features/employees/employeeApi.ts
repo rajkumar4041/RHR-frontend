@@ -278,6 +278,33 @@ export function useAssignDepartmentMembers(deptId: string) {
   });
 }
 
+/** Inline change of an employee's department from the employee table. */
+export function useChangeEmployeeDepartment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      employeeId,
+      departmentId,
+      previousDepartmentId,
+    }: {
+      employeeId: string;
+      departmentId: string | null;
+      previousDepartmentId: string | null;
+    }) => {
+      if (departmentId) {
+        // Assigning also sets the department manager as the reporting manager.
+        await http.post(`/org/departments/${departmentId}/members`, { employeeIds: [employeeId] });
+      } else if (previousDepartmentId) {
+        await http.delete(`/org/departments/${previousDepartmentId}/members/${employeeId}`);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: employeeKeys.all });
+      qc.invalidateQueries({ queryKey: ['org', 'chart'] });
+    },
+  });
+}
+
 export function useRemoveDepartmentMember(deptId: string) {
   const qc = useQueryClient();
   return useMutation({

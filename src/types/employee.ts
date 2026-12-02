@@ -25,6 +25,7 @@ export interface Employee {
   grossSalary?: number | null;
   netSalary?: number | null;
   hasLogin?: boolean;
+  isCompanyAdmin?: boolean;
   createdAt: string;
 }
 

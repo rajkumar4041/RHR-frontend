@@ -22,6 +22,16 @@ async function fetchCurrentUser(): Promise<CurrentUser> {
   return unwrap(await http.get<ApiResponse<CurrentUser>>('/me'));
 }
 
+/** Current user edits their own profile (name); the store is refreshed on success. */
+export function useUpdateProfile() {
+  const setUser = useAuthStore((s) => s.setUser);
+  return useMutation({
+    mutationFn: async (payload: { firstName: string; lastName: string }) =>
+      unwrap(await http.put<ApiResponse<CurrentUser>>('/me/profile', payload)),
+    onSuccess: (user) => setUser(user),
+  });
+}
+
 async function login(payload: LoginPayload): Promise<LoginResult> {
   return unwrap(await http.post<ApiResponse<LoginResult>>('/auth/login', payload));
 }

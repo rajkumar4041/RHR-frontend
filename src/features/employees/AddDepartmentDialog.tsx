@@ -33,10 +33,12 @@ export function AddDepartmentDialog({ open, onClose, onCreated, withManager }: P
 
   const employeeOptions = useMemo(
     () =>
-      (employees.data?.content ?? []).map((e) => ({
-        value: e.id,
-        label: `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode || e.email,
-      })),
+      (employees.data?.content ?? [])
+        .filter((e) => !e.isCompanyAdmin)
+        .map((e) => ({
+          value: e.id,
+          label: `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode || e.email,
+        })),
     [employees.data],
   );
 

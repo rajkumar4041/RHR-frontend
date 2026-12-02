@@ -163,22 +163,26 @@ function ManageDepartmentDialog({ department, onClose }: { department: Departmen
   const [error, setError] = useState<string | null>(null);
 
   const memberIds = useMemo(() => new Set((members ?? []).map((m) => m.employeeId)), [members]);
+  // Assignable employees exclude company admins, existing members, and the chosen
+  // department manager (a manager isn't a member of their own department).
   const employeeOptions = useMemo(
     () =>
       (employees.data?.content ?? [])
-        .filter((e) => !memberIds.has(e.id))
+        .filter((e) => !e.isCompanyAdmin && !memberIds.has(e.id) && e.id !== managerId)
         .map((e) => ({
           value: e.id,
           label: `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode || e.email,
         })),
-    [employees.data, memberIds],
+    [employees.data, memberIds, managerId],
   );
   const managerOptions = useMemo(
     () =>
-      (employees.data?.content ?? []).map((e) => ({
-        value: e.id,
-        label: `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode || e.email,
-      })),
+      (employees.data?.content ?? [])
+        .filter((e) => !e.isCompanyAdmin)
+        .map((e) => ({
+          value: e.id,
+          label: `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode || e.email,
+        })),
     [employees.data],
   );
 

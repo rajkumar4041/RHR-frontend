@@ -26,10 +26,21 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import KeyIcon from '@mui/icons-material/VpnKeyOutlined';
-import { useDeleteEmployee, useEmployees, useInviteEmployeeLogin } from './employeeApi';
+import {
+  useDeleteEmployee,
+  useEmployees,
+  useInviteEmployeeLogin,
+  useDepartments,
+  useChangeEmployeeDepartment,
+} from './employeeApi';
 import { EmployeeFormDialog } from './EmployeeFormDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { EMPLOYMENT_STATUSES, type Employee, type EmploymentStatus } from '@/types/employee';
+import {
+  EMPLOYMENT_STATUSES,
+  type Department,
+  type Employee,
+  type EmploymentStatus,
+} from '@/types/employee';
 import { useHasAnyRole } from '@/features/auth/useRoles';
 import { useDebounce } from '@/lib/useDebounce';
 
@@ -40,6 +51,67 @@ const STATUS_COLOR: Record<EmploymentStatus, 'success' | 'warning' | 'error' | '
   TERMINATED: 'error',
   RESIGNED: 'default',
 };
+
+/**
+ * Shows the employee's department as plain text; clicking reveals a dropdown to
+ * reassign it inline. Read-only roles just see the name.
+ */
+function DepartmentCell({
+  employee,
+  departments,
+  canWrite,
+}: {
+  employee: Employee;
+  departments: Department[];
+  canWrite: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
+  const change = useChangeEmployeeDepartment();
+  const name = departments.find((d) => d.id === employee.departmentId)?.name ?? '—';
+
+  if (!canWrite) {
+    return <>{name}</>;
+  }
+  if (!editing) {
+    return (
+      <Box
+        onClick={() => setEditing(true)}
+        sx={{
+          cursor: 'pointer',
+          borderBottom: '1px dashed',
+          borderColor: 'divider',
+          display: 'inline-block',
+          '&:hover': { color: 'primary.main' },
+        }}
+      >
+        {name}
+      </Box>
+    );
+  }
+  return (
+    <SearchSelect
+      size="small"
+      value={employee.departmentId ?? ''}
+      disabled={change.isPending}
+      onChange={(e) => {
+        const next = (e.target.value as string) || null;
+        if (next !== (employee.departmentId ?? null)) {
+          change.mutate({
+            employeeId: employee.id,
+            departmentId: next,
+            previousDepartmentId: employee.departmentId ?? null,
+          });
+        }
+        setEditing(false);
+      }}
+      sx={{ minWidth: 180 }}
+      options={[
+        { value: '', label: '—' },
+        ...departments.map((d) => ({ value: d.id, label: d.name })),
+      ]}
+    />
+  );
+}
 
 export function EmployeesPage() {
   const hasAnyRole = useHasAnyRole();
@@ -77,6 +149,7 @@ export function EmployeesPage() {
   });
   const showSalary = (data?.content ?? []).some((e) => e.grossSalary != null);
   const deleteEmployee = useDeleteEmployee();
+  const { data: departments } = useDepartments();
 
   const openCreate = () => {
     setEditing(null);
@@ -169,6 +242,7 @@ export function EmployeesPage() {
                     <TableCell>Code</TableCell>
                     <TableCell>Name</TableCell>
                     <TableCell>Email</TableCell>
+                    <TableCell>Department</TableCell>
                     <TableCell align="right">Experience</TableCell>
                     {showSalary && <TableCell align="right">Salary (gross)</TableCell>}
                     <TableCell>Status</TableCell>
@@ -183,6 +257,13 @@ export function EmployeesPage() {
                         {e.firstName} {e.lastName}
                       </TableCell>
                       <TableCell>{e.email}</TableCell>
+                      <TableCell>
+                        <DepartmentCell
+                          employee={e}
+                          departments={departments ?? []}
+                          canWrite={canWrite}
+                        />
+                      </TableCell>
                       <TableCell align="right">
                         {e.tenureYears != null ? `${e.tenureYears} yr${e.tenureYears === 1 ? '' : 's'}` : '—'}
                       </TableCell>
