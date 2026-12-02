@@ -7,6 +7,7 @@ import {
   CircularProgress,
   IconButton,
   Paper,
+  Snackbar,
   Stack,
   Table,
   TableBody,
@@ -15,6 +16,7 @@ import {
   TableHead,
   TablePagination,
   TableRow,
+  TextField,
   Tooltip,
   Typography,
 } from '@mui/material';
@@ -23,7 +25,8 @@ import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
-import { useDeleteEmployee, useEmployees } from './employeeApi';
+import KeyIcon from '@mui/icons-material/VpnKeyOutlined';
+import { useDeleteEmployee, useEmployees, useInviteEmployeeLogin } from './employeeApi';
 import { EmployeeFormDialog } from './EmployeeFormDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EMPLOYMENT_STATUSES, type Employee, type EmploymentStatus } from '@/types/employee';
@@ -48,12 +51,27 @@ export function EmployeesPage() {
   const [editing, setEditing] = useState<Employee | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [toDelete, setToDelete] = useState<Employee | null>(null);
+  const invite = useInviteEmployeeLogin();
+  const [inviteMsg, setInviteMsg] = useState<string | null>(null);
+  const sendInvite = async (e: Employee) => {
+    setInviteMsg(null);
+    try {
+      await invite.mutateAsync(e.id);
+      setInviteMsg(
+        `${e.hasLogin ? 'Set-password link resent' : 'Login created & link sent'} to ${e.email}`,
+      );
+    } catch {
+      setInviteMsg('Could not send the link');
+    }
+  };
 
+  const [q, setQ] = useState('');
   const { data, isLoading, isError, refetch } = useEmployees({
     page,
     size,
     status: status || undefined,
     minYears: minYears ? Number(minYears) : undefined,
+    q: q.trim() || undefined,
   });
   const showSalary = (data?.content ?? []).some((e) => e.grossSalary != null);
   const deleteEmployee = useDeleteEmployee();
@@ -83,6 +101,16 @@ export function EmployeesPage() {
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} sx={{ p: 2 }}>
+          <TextField
+            size="small"
+            label="Search name or email"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(0);
+            }}
+            sx={{ minWidth: 240 }}
+          />
           <SearchSelect
             size="small"
             label="Status"
@@ -171,6 +199,11 @@ export function EmployeesPage() {
                       </TableCell>
                       {canWrite && (
                         <TableCell align="right">
+                          <Tooltip title={e.hasLogin ? 'Resend set-password link' : 'Create login & send link'}>
+                            <IconButton size="small" disabled={invite.isPending} onClick={() => sendInvite(e)}>
+                              <KeyIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
                           <Tooltip title="Edit">
                             <IconButton size="small" onClick={() => openEdit(e)}>
                               <EditIcon fontSize="small" />
@@ -218,6 +251,17 @@ export function EmployeesPage() {
           setToDelete(null);
         }}
       />
+
+      <Snackbar
+        open={Boolean(inviteMsg)}
+        autoHideDuration={4000}
+        onClose={() => setInviteMsg(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert severity="info" onClose={() => setInviteMsg(null)}>
+          {inviteMsg}
+        </Alert>
+      </Snackbar>
     </Stack>
   );
 }

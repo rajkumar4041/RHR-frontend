@@ -195,6 +195,38 @@ export function useRespondSupport() {
   });
 }
 
+// --- Plan-change requests -------------------------------------------------
+export interface PlanRequestItem {
+  id: string;
+  companyName: string;
+  requesterEmail: string;
+  planType: 'UNLIMITED' | 'PER_EMPLOYEE';
+  employeesStated: number | null;
+  employeesOnSystem: number;
+  status: 'NEW' | 'CONTACTED' | 'CLOSED';
+  createdAt: string;
+}
+
+export function usePlanRequests() {
+  return useQuery({
+    queryKey: ['platform', 'plan-requests'],
+    queryFn: async () => {
+      const r = await http.get<ApiResponse<{ content: PlanRequestItem[] }>>('/platform/plan-requests?size=100');
+      return unwrap(r).content;
+    },
+  });
+}
+
+export function useUpdatePlanRequestStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      await http.post(`/platform/plan-requests/${id}/status`, { status });
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['platform', 'plan-requests'] }),
+  });
+}
+
 // --- Company trends -------------------------------------------------------
 export interface MonthCount {
   label: string;

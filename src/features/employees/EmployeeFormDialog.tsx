@@ -20,6 +20,7 @@ import {
 } from '@mui/material';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
+import AddIcon from '@mui/icons-material/Add';
 import { SearchSelect } from '@/components/SearchSelect';
 import { humanize } from '@/lib/humanize';
 import {
@@ -29,9 +30,12 @@ import {
   useUpdateEmployee,
   useAdminUploadDocument,
   useInviteEmployeeLogin,
+  useCreateDesignation,
 } from './employeeApi';
 import { useAssignSalaryStructure } from '@/features/payroll/payrollApi';
 import { EmployeeDocuments } from './EmployeeDocuments';
+import { AddDepartmentDialog } from './AddDepartmentDialog';
+import { useHasAnyRole } from '@/features/auth/useRoles';
 import { EMPLOYMENT_STATUSES, type Employee, type EmployeePayload } from '@/types/employee';
 import { errorMessage } from '@/lib/axios';
 import { useRef, useState } from 'react';
@@ -68,6 +72,25 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
   const update = useUpdateEmployee(employee?.id ?? '');
   const assignSalary = useAssignSalaryStructure();
   const uploadDoc = useAdminUploadDocument();
+  const hasAnyRole = useHasAnyRole();
+  const canManageOrg = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE');
+  const createDesignation = useCreateDesignation();
+  const [addDeptOpen, setAddDeptOpen] = useState(false);
+  const [addDesigOpen, setAddDesigOpen] = useState(false);
+  const [desigForm, setDesigForm] = useState({ title: '', code: '' });
+  const submitDesignation = async () => {
+    try {
+      const created = await createDesignation.mutateAsync({
+        title: desigForm.title.trim(),
+        code: desigForm.code.trim(),
+      });
+      formik.setFieldValue('designationId', created.id);
+      setAddDesigOpen(false);
+      setDesigForm({ title: '', code: '' });
+    } catch (err) {
+      setServerError(errorMessage(err, 'Could not add designation'));
+    }
+  };
   const invite = useInviteEmployeeLogin();
   const [inviteMsg, setInviteMsg] = useState<string | null>(null);
   const sendInvite = async () => {
@@ -198,22 +221,40 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
               />
             </Stack>
             <Stack direction="row" spacing={2}>
-              <SearchSelect
-                label="Department"
-                {...text('departmentId')}
-                options={[
-                  { value: '', label: '—' },
-                  ...(departments ?? []).map((d) => ({ value: String(d.id), label: d.name })),
-                ]}
-              />
-              <SearchSelect
-                label="Designation"
-                {...text('designationId')}
-                options={[
-                  { value: '', label: '—' },
-                  ...(designations ?? []).map((d) => ({ value: String(d.id), label: d.title })),
-                ]}
-              />
+              <Stack direction="row" spacing={0.5} sx={{ flex: 1 }} alignItems="flex-start">
+                <SearchSelect
+                  label="Department"
+                  {...text('departmentId')}
+                  options={[
+                    { value: '', label: '—' },
+                    ...(departments ?? []).map((d) => ({ value: String(d.id), label: d.name })),
+                  ]}
+                />
+                {canManageOrg && (
+                  <Tooltip title="Add department" arrow>
+                    <IconButton color="primary" sx={{ mt: 0.5 }} onClick={() => setAddDeptOpen(true)}>
+                      <AddIcon />
+                    </IconButton>
+                  </Tooltip>
+                )}
+              </Stack>
+              <Stack direction="row" spacing={0.5} sx={{ flex: 1 }} alignItems="flex-start">
+                <SearchSelect
+                  label="Designation"
+                  {...text('designationId')}
+                  options={[
+                    { value: '', label: '—' },
+                    ...(designations ?? []).map((d) => ({ value: String(d.id), label: d.title })),
+                  ]}
+                />
+                {canManageOrg && (
+                  <Tooltip title="Add designation" arrow>
+                    <IconButton color="primary" sx={{ mt: 0.5 }} onClick={() => setAddDesigOpen(true)}>
+                      <AddIcon />
+                    </IconButton>
+                  </Tooltip>
+                )}
+              </Stack>
             </Stack>
 
             {editing && employee ? (
@@ -353,6 +394,47 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
           </Button>
         </DialogActions>
       </form>
+
+      <AddDepartmentDialog
+        open={addDeptOpen}
+        onClose={() => setAddDeptOpen(false)}
+        withManager
+        onCreated={(id) => formik.setFieldValue('departmentId', id)}
+      />
+
+      <Dialog open={addDesigOpen} onClose={() => setAddDesigOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle>Add designation</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            <TextField
+              label="Title"
+              value={desigForm.title}
+              onChange={(e) => setDesigForm((f) => ({ ...f, title: e.target.value }))}
+              fullWidth
+              autoFocus
+            />
+            <TextField
+              label="Code"
+              value={desigForm.code}
+              onChange={(e) => setDesigForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
+              placeholder="e.g. SE2"
+              fullWidth
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setAddDesigOpen(false)} color="inherit">
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            disabled={createDesignation.isPending || !desigForm.title.trim() || !desigForm.code.trim()}
+            onClick={submitDesignation}
+          >
+            {createDesignation.isPending ? 'Adding…' : 'Add'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Dialog>
   );
 }

@@ -155,18 +155,21 @@ interface ListParams {
   size: number;
   status?: string;
   minYears?: number;
+  /** Free-text search over name, email and code. */
+  q?: string;
   /** Skip the request entirely when false (e.g. a role that can't list employees). */
   enabled?: boolean;
 }
 
-export function useEmployees({ page, size, status, minYears, enabled = true }: ListParams) {
+export function useEmployees({ page, size, status, minYears, q, enabled = true }: ListParams) {
   return useQuery({
     enabled,
-    queryKey: [...employeeKeys.list(page, size, status), minYears ?? 0],
+    queryKey: [...employeeKeys.list(page, size, status), minYears ?? 0, q ?? ''],
     queryFn: async () => {
       const params = new URLSearchParams({ page: String(page), size: String(size) });
       if (status) params.set('status', status);
       if (minYears) params.set('minYears', String(minYears));
+      if (q) params.set('q', q);
       return unwrap(
         await http.get<ApiResponse<PageResult<Employee>>>(`/employees?${params.toString()}`),
       );

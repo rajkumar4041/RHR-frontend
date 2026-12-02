@@ -29,6 +29,7 @@ import {
   type PaymentStatus,
 } from './platformApi';
 import { PeriodFilter, currentMonthPeriod } from './PeriodFilter';
+import { PlanRequestsCard } from './PlanRequestsCard';
 import { errorMessage } from '@/lib/axios';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
@@ -131,6 +132,8 @@ export function PlatformBillingPage() {
           Who has paid their bill for the selected period, and who still owes
         </Typography>
       </Box>
+
+      <PlanRequestsCard />
 
       <PeriodFilter value={period} onChange={setPeriod} />
 
