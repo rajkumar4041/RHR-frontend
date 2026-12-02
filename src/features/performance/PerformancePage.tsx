@@ -6,7 +6,6 @@ import {
   Chip,
   CircularProgress,
   IconButton,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -16,11 +15,11 @@ import {
   TableHead,
   TablePagination,
   TableRow,
-  TextField,
   Tooltip,
   Typography,
 } from '@mui/material';
 import { humanize } from '@/lib/humanize';
+import { SearchSelect } from '@/components/SearchSelect';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import { useChangeGoalStatus, useGoals } from './performanceApi';
@@ -87,8 +86,7 @@ export function PerformancePage() {
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} sx={{ p: 2 }}>
-          <TextField
-            select
+          <SearchSelect
             size="small"
             label="Status"
             value={status}
@@ -97,14 +95,11 @@ export function PerformancePage() {
               setPage(0);
             }}
             sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="">All statuses</MenuItem>
-            {GOAL_STATUSES.map((s) => (
-              <MenuItem key={s} value={s}>
-                {humanize(s)}
-              </MenuItem>
-            ))}
-          </TextField>
+            options={[
+              { value: '', label: 'All statuses' },
+              ...GOAL_STATUSES.map((s) => ({ value: s, label: humanize(s) })),
+            ]}
+          />
         </Stack>
 
         {isLoading ? (
@@ -161,8 +156,7 @@ export function PerformancePage() {
                             justifyContent="flex-end"
                             alignItems="center"
                           >
-                            <TextField
-                              select
+                            <SearchSelect
                               size="small"
                               label="Status"
                               value={g.status}
@@ -173,13 +167,12 @@ export function PerformancePage() {
                                 })
                               }
                               sx={{ minWidth: 150 }}
-                            >
-                              {GOAL_STATUSES.map((s) => (
-                                <MenuItem key={s} value={s}>
-                                  {humanize(s)}
-                                </MenuItem>
-                              ))}
-                            </TextField>
+                              disableClearable
+                              options={GOAL_STATUSES.map((s) => ({
+                                value: s,
+                                label: humanize(s),
+                              }))}
+                            />
                             <Tooltip title="Edit">
                               <IconButton size="small" onClick={() => openEdit(g)}>
                                 <EditIcon fontSize="small" />

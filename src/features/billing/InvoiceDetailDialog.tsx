@@ -8,7 +8,6 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
-  MenuItem,
   Stack,
   Table,
   TableBody,
@@ -19,6 +18,7 @@ import {
   Typography,
 } from '@mui/material';
 import { humanize } from '@/lib/humanize';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useInvoiceAction, useInvoiceDetail } from './billingApi';
 import { errorMessage } from '@/lib/axios';
 import type { InvoiceStatus } from '@/types/billing';
@@ -173,20 +173,18 @@ export function InvoiceDetailDialog({
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                   />
-                  <TextField
+                  <SearchSelect
                     size="small"
-                    select
                     label="Method"
                     value={method}
                     onChange={(e) => setMethod(e.target.value)}
                     sx={{ minWidth: 150 }}
-                  >
-                    {['BANK_TRANSFER', 'CASH', 'CARD', 'UPI', 'MANUAL', 'OTHER'].map((m) => (
-                      <MenuItem key={m} value={m}>
-                        {humanize(m)}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                    disableClearable
+                    options={['BANK_TRANSFER', 'CASH', 'CARD', 'UPI', 'MANUAL', 'OTHER'].map((m) => ({
+                      value: m,
+                      label: humanize(m),
+                    }))}
+                  />
                   <Button
                     variant="contained"
                     disabled={!amount || action.isPending}

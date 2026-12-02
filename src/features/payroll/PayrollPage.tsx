@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   CircularProgress,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -15,7 +14,6 @@ import {
   TableHead,
   TablePagination,
   TableRow,
-  TextField,
   Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
@@ -33,6 +31,7 @@ import { MyPayroll } from './MyPayroll';
 import { SalaryTable } from './SalaryTable';
 import { useEmployees } from '@/features/employees/employeeApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
+import { SearchSelect } from '@/components/SearchSelect';
 import type { Payslip, PayslipStatus } from '@/types/payroll';
 
 const STATUS_COLOR: Record<PayslipStatus, 'default' | 'warning' | 'success'> = {
@@ -142,8 +141,7 @@ function AdminPayroll() {
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} sx={{ p: 2 }}>
-          <TextField
-            select
+          <SearchSelect
             size="small"
             label="Employee"
             value={employeeId}
@@ -152,16 +150,15 @@ function AdminPayroll() {
               setPage(0);
             }}
             sx={{ minWidth: 220 }}
-          >
-            <MenuItem value="">All employees</MenuItem>
-            {(employees?.content ?? []).map((e) => (
-              <MenuItem key={e.id} value={e.id}>
-                {e.firstName} {e.lastName} ({e.employeeCode})
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
+            options={[
+              { value: '', label: 'All employees' },
+              ...(employees?.content ?? []).map((e) => ({
+                value: String(e.id),
+                label: `${e.firstName} ${e.lastName} (${e.employeeCode})`,
+              })),
+            ]}
+          />
+          <SearchSelect
             size="small"
             label="Year"
             value={year}
@@ -170,14 +167,11 @@ function AdminPayroll() {
               setPage(0);
             }}
             sx={{ minWidth: 140 }}
-          >
-            <MenuItem value="">All years</MenuItem>
-            {YEARS.map((y) => (
-              <MenuItem key={y} value={String(y)}>
-                {y}
-              </MenuItem>
-            ))}
-          </TextField>
+            options={[
+              { value: '', label: 'All years' },
+              ...YEARS.map((y) => ({ value: String(y), label: String(y) })),
+            ]}
+          />
         </Stack>
 
         {isLoading ? (

@@ -9,10 +9,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   Stack,
   TextField,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useAssignSalaryStructure } from './payrollApi';
 import { useEmployees } from '@/features/employees/employeeApi';
 import type { SalaryStructurePayload } from '@/types/payroll';
@@ -85,14 +85,17 @@ export function SalaryStructureDialog({ open, onClose }: Props) {
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             {serverError && <Alert severity="error">{serverError}</Alert>}
-            <TextField select label="Employee" {...text('employeeId')}>
-              <MenuItem value="">—</MenuItem>
-              {(employees?.content ?? []).map((e) => (
-                <MenuItem key={e.id} value={e.id}>
-                  {e.firstName} {e.lastName} ({e.employeeCode})
-                </MenuItem>
-              ))}
-            </TextField>
+            <SearchSelect
+              label="Employee"
+              {...text('employeeId')}
+              options={[
+                { value: '', label: '—' },
+                ...(employees?.content ?? []).map((e) => ({
+                  value: String(e.id),
+                  label: `${e.firstName} ${e.lastName} (${e.employeeCode})`,
+                })),
+              ]}
+            />
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)' }, gap: 2 }}>
               <TextField label="Basic" type="number" {...text('basic')} />
               <TextField label="HRA" type="number" {...text('hra')} />

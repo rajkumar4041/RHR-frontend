@@ -8,10 +8,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   Stack,
   TextField,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useApplyLeave, useLeaveTypes } from './leaveApi';
 import { useEmployees } from '@/features/employees/employeeApi';
 import { errorMessage } from '@/lib/axios';
@@ -94,20 +94,21 @@ export function ApplyLeaveDialog({
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             {serverError && <Alert severity="error">{serverError}</Alert>}
-            <TextField select label="Employee" {...text('employeeId')}>
-              {(employees?.content ?? []).map((e) => (
-                <MenuItem key={e.id} value={e.id}>
-                  {e.firstName} {e.lastName} ({e.employeeCode})
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField select label="Leave type" {...text('leaveTypeId')}>
-              {(types ?? []).map((t) => (
-                <MenuItem key={t.id} value={t.id}>
-                  {t.name}
-                </MenuItem>
-              ))}
-            </TextField>
+            <SearchSelect
+              label="Employee"
+              disableClearable
+              {...text('employeeId')}
+              options={(employees?.content ?? []).map((e) => ({
+                value: String(e.id),
+                label: `${e.firstName} ${e.lastName} (${e.employeeCode})`,
+              }))}
+            />
+            <SearchSelect
+              label="Leave type"
+              disableClearable
+              {...text('leaveTypeId')}
+              options={(types ?? []).map((t) => ({ value: String(t.id), label: t.name }))}
+            />
             <Stack direction="row" spacing={2}>
               <TextField
                 label="Start date"

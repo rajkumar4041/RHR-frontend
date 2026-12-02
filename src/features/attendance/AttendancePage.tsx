@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   CircularProgress,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -15,11 +14,11 @@ import {
   TableHead,
   TablePagination,
   TableRow,
-  TextField,
   Typography,
 } from '@mui/material';
 import LoginIcon from '@mui/icons-material/LoginOutlined';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useAttendance } from './attendanceApi';
 import { CheckDialog } from './CheckDialog';
 import { AttendanceRequests } from './AttendanceRequests';
@@ -107,8 +106,7 @@ export function AttendancePage() {
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         {canViewAll && (
           <Stack direction="row" spacing={2} sx={{ p: 2 }}>
-            <TextField
-              select
+            <SearchSelect
               size="small"
               label="Employee"
               value={employeeId}
@@ -117,14 +115,14 @@ export function AttendancePage() {
                 setPage(0);
               }}
               sx={{ minWidth: 220 }}
-            >
-              <MenuItem value="">All employees</MenuItem>
-              {(employees?.content ?? []).map((e) => (
-                <MenuItem key={e.id} value={e.id}>
-                  {e.firstName} {e.lastName} ({e.employeeCode})
-                </MenuItem>
-              ))}
-            </TextField>
+              options={[
+                { value: '', label: 'All employees' },
+                ...(employees?.content ?? []).map((e) => ({
+                  value: String(e.id),
+                  label: `${e.firstName} ${e.lastName} (${e.employeeCode})`,
+                })),
+              ]}
+            />
           </Stack>
         )}
 

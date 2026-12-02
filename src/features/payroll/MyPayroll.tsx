@@ -5,7 +5,6 @@ import {
   CircularProgress,
   Divider,
   IconButton,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -13,11 +12,11 @@ import {
   TableCell,
   TableHead,
   TableRow,
-  TextField,
   Tooltip,
   Typography,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/DownloadOutlined';
+import { SearchSelect } from '@/components/SearchSelect';
 import { usePayrollSelf, useDownloadPayslip } from './payrollApi';
 import type { PayslipStatus } from '@/types/payroll';
 
@@ -97,13 +96,13 @@ export function MyPayroll() {
             <Typography variant="subtitle1" fontWeight={700}>
               Net pay by month
             </Typography>
-            <TextField select size="small" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-              {years.map((y) => (
-                <MenuItem key={y} value={y}>
-                  {y}
-                </MenuItem>
-              ))}
-            </TextField>
+            <SearchSelect
+              size="small"
+              disableClearable
+              value={String(year)}
+              onChange={(e) => setYear(Number(e.target.value))}
+              options={years.map((y) => ({ value: String(y), label: String(y) }))}
+            />
           </Stack>
           <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1, height: 180, pt: 1 }}>
             {data.monthlySeries.map((m) => {

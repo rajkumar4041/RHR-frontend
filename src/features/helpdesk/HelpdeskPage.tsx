@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   CircularProgress,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -15,9 +14,9 @@ import {
   TableHead,
   TablePagination,
   TableRow,
-  TextField,
   Typography,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import { useTickets } from './helpdeskApi';
@@ -77,8 +76,7 @@ export function HelpdeskPage() {
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} sx={{ p: 2 }}>
-          <TextField
-            select
+          <SearchSelect
             size="small"
             label="Status"
             value={status}
@@ -87,16 +85,12 @@ export function HelpdeskPage() {
               setPage(0);
             }}
             sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="">All statuses</MenuItem>
-            {TICKET_STATUSES.map((s) => (
-              <MenuItem key={s} value={s}>
-                {humanize(s)}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
+            options={[
+              { value: '', label: 'All statuses' },
+              ...TICKET_STATUSES.map((s) => ({ value: s, label: humanize(s) })),
+            ]}
+          />
+          <SearchSelect
             size="small"
             label="Priority"
             value={priority}
@@ -105,14 +99,11 @@ export function HelpdeskPage() {
               setPage(0);
             }}
             sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="">All priorities</MenuItem>
-            {TICKET_PRIORITIES.map((p) => (
-              <MenuItem key={p} value={p}>
-                {humanize(p)}
-              </MenuItem>
-            ))}
-          </TextField>
+            options={[
+              { value: '', label: 'All priorities' },
+              ...TICKET_PRIORITIES.map((p) => ({ value: p, label: humanize(p) })),
+            ]}
+          />
         </Stack>
 
         {isLoading ? (

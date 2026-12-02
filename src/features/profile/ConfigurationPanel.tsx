@@ -6,7 +6,6 @@ import {
   CircularProgress,
   Divider,
   FormControlLabel,
-  MenuItem,
   Paper,
   Stack,
   Switch,
@@ -14,6 +13,7 @@ import {
   Typography,
 } from '@mui/material';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useCompanySettings, useUpdateCompanySettings } from '@/features/settings/settingsApi';
 import {
   useBranding,
@@ -259,21 +259,19 @@ export function ConfigurationPanel() {
                 }
               />
               {settings.autosendEnabled && (
-                <TextField
-                  select
+                <SearchSelect
                   size="small"
                   label="Send on day"
-                  value={settings.autosendDay ?? 1}
+                  value={String(settings.autosendDay ?? 1)}
                   disabled={!canEdit}
                   onChange={(e) => saveSettings({ autosendDay: Number(e.target.value) })}
                   sx={{ maxWidth: 160 }}
-                >
-                  {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
-                    <MenuItem key={d} value={d}>
-                      Day {d}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                  disableClearable
+                  options={Array.from({ length: 28 }, (_, i) => i + 1).map((d) => ({
+                    value: String(d),
+                    label: `Day ${d}`,
+                  }))}
+                />
               )}
             </>
           )}
@@ -360,19 +358,20 @@ export function ConfigurationPanel() {
           <Divider />
           {/* Login background */}
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
-            <TextField
-              select
+            <SearchSelect
               size="small"
               label="Login background"
               value={mode}
               disabled={!canEdit}
               onChange={(e) => saveMeta({ loginBgMode: e.target.value })}
               sx={{ minWidth: 200 }}
-            >
-              <MenuItem value="DEFAULT">Default (RHR)</MenuItem>
-              <MenuItem value="IMAGE">Uploaded image</MenuItem>
-              <MenuItem value="COLOR">Solid colour</MenuItem>
-            </TextField>
+              disableClearable
+              options={[
+                { value: 'DEFAULT', label: 'Default (RHR)' },
+                { value: 'IMAGE', label: 'Uploaded image' },
+                { value: 'COLOR', label: 'Solid colour' },
+              ]}
+            />
             {mode === 'COLOR' && (
               <TextField
                 type="color"

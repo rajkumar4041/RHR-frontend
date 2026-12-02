@@ -8,11 +8,11 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
-  MenuItem,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { humanize } from '@/lib/humanize';
 import { useCreateEmployee, useDepartments, useDesignations, useUpdateEmployee } from './employeeApi';
 import { EmployeeDocuments } from './EmployeeDocuments';
@@ -103,13 +103,12 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
             {serverError && <Alert severity="error">{serverError}</Alert>}
             <Stack direction="row" spacing={2}>
               <TextField label="Employee code" {...text('employeeCode')} disabled={editing} />
-              <TextField select label="Status" {...text('employmentStatus')}>
-                {EMPLOYMENT_STATUSES.map((s) => (
-                  <MenuItem key={s} value={s}>
-                    {humanize(s)}
-                  </MenuItem>
-                ))}
-              </TextField>
+              <SearchSelect
+                label="Status"
+                disableClearable
+                {...text('employmentStatus')}
+                options={EMPLOYMENT_STATUSES.map((s) => ({ value: s, label: humanize(s) }))}
+              />
             </Stack>
             <Stack direction="row" spacing={2}>
               <TextField label="First name" {...text('firstName')} />
@@ -126,22 +125,22 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
               />
             </Stack>
             <Stack direction="row" spacing={2}>
-              <TextField select label="Department" {...text('departmentId')}>
-                <MenuItem value="">—</MenuItem>
-                {(departments ?? []).map((d) => (
-                  <MenuItem key={d.id} value={d.id}>
-                    {d.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField select label="Designation" {...text('designationId')}>
-                <MenuItem value="">—</MenuItem>
-                {(designations ?? []).map((d) => (
-                  <MenuItem key={d.id} value={d.id}>
-                    {d.title}
-                  </MenuItem>
-                ))}
-              </TextField>
+              <SearchSelect
+                label="Department"
+                {...text('departmentId')}
+                options={[
+                  { value: '', label: '—' },
+                  ...(departments ?? []).map((d) => ({ value: String(d.id), label: d.name })),
+                ]}
+              />
+              <SearchSelect
+                label="Designation"
+                {...text('designationId')}
+                options={[
+                  { value: '', label: '—' },
+                  ...(designations ?? []).map((d) => ({ value: String(d.id), label: d.title })),
+                ]}
+              />
             </Stack>
 
             {editing && employee ? (

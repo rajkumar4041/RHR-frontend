@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   CircularProgress,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -15,9 +14,9 @@ import {
   TableHead,
   TablePagination,
   TableRow,
-  TextField,
   Typography,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import TuneIcon from '@mui/icons-material/Tune';
@@ -71,8 +70,7 @@ export function LeavePage() {
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} sx={{ p: 2 }}>
-          <TextField
-            select
+          <SearchSelect
             size="small"
             label="Status"
             value={status}
@@ -81,14 +79,11 @@ export function LeavePage() {
               setPage(0);
             }}
             sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="">All statuses</MenuItem>
-            {LEAVE_STATUSES.map((s) => (
-              <MenuItem key={s} value={s}>
-                {humanize(s)}
-              </MenuItem>
-            ))}
-          </TextField>
+            options={[
+              { value: '', label: 'All statuses' },
+              ...LEAVE_STATUSES.map((s) => ({ value: s, label: humanize(s) })),
+            ]}
+          />
         </Stack>
 
         {isLoading ? (

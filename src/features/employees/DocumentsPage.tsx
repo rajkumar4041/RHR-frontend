@@ -6,7 +6,6 @@ import {
   Chip,
   CircularProgress,
   IconButton,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -14,10 +13,10 @@ import {
   TableCell,
   TableHead,
   TableRow,
-  TextField,
   Tooltip,
   Typography,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import DownloadIcon from '@mui/icons-material/DownloadOutlined';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
 import {
@@ -110,21 +109,17 @@ export function DocumentsPage() {
           </Typography>
         </Box>
         {canViewAll && (
-          <TextField
-            select
+          <SearchSelect
             size="small"
             label="Filter by employee"
             value={employeeId}
             onChange={(e) => setEmployeeId(e.target.value)}
             sx={{ minWidth: 260 }}
-          >
-            <MenuItem value="">All employees</MenuItem>
-            {employeeOptions.map((o) => (
-              <MenuItem key={o.id} value={o.id}>
-                {o.label}
-              </MenuItem>
-            ))}
-          </TextField>
+            options={[
+              { value: '', label: 'All employees' },
+              ...employeeOptions.map((o) => ({ value: String(o.id), label: o.label })),
+            ]}
+          />
         )}
       </Stack>
 
@@ -137,35 +132,26 @@ export function DocumentsPage() {
             Add a document for an employee
           </Typography>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
-            <TextField
-              select
+            <SearchSelect
               size="small"
               label="Employee"
               value={upEmployeeId}
               onChange={(e) => setUpEmployeeId(e.target.value)}
               sx={{ minWidth: 240 }}
-            >
-              <MenuItem value="">Select an employee</MenuItem>
-              {employeeOptions.map((o) => (
-                <MenuItem key={o.id} value={o.id}>
-                  {o.label}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
+              options={[
+                { value: '', label: 'Select an employee' },
+                ...employeeOptions.map((o) => ({ value: String(o.id), label: o.label })),
+              ]}
+            />
+            <SearchSelect
               size="small"
               label="Type"
               value={upCategory}
               onChange={(e) => setUpCategory(e.target.value)}
+              disableClearable
               sx={{ minWidth: 180 }}
-            >
-              {CATEGORY_OPTIONS.map((c) => (
-                <MenuItem key={c.value} value={c.value}>
-                  {c.label}
-                </MenuItem>
-              ))}
-            </TextField>
+              options={CATEGORY_OPTIONS.map((c) => ({ value: c.value, label: c.label }))}
+            />
             <input
               ref={fileRef}
               type="file"

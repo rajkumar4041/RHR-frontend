@@ -8,10 +8,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   Stack,
   TextField,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useCheckIn, useCheckOut } from './attendanceApi';
 import { useEmployees } from '@/features/employees/employeeApi';
 import type { AttendanceCheckPayload } from '@/types/attendance';
@@ -88,14 +88,17 @@ export function CheckDialog({ open, mode, onClose }: Props) {
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             {serverError && <Alert severity="error">{serverError}</Alert>}
-            <TextField select label="Employee" {...text('employeeId')}>
-              <MenuItem value="">—</MenuItem>
-              {(employees?.content ?? []).map((e) => (
-                <MenuItem key={e.id} value={e.id}>
-                  {e.firstName} {e.lastName} ({e.employeeCode})
-                </MenuItem>
-              ))}
-            </TextField>
+            <SearchSelect
+              label="Employee"
+              {...text('employeeId')}
+              options={[
+                { value: '', label: '—' },
+                ...(employees?.content ?? []).map((e) => ({
+                  value: String(e.id),
+                  label: `${e.firstName} ${e.lastName} (${e.employeeCode})`,
+                })),
+              ]}
+            />
             <TextField
               label="Date"
               type="date"

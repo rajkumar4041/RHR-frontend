@@ -8,10 +8,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   Stack,
   TextField,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useCreateExpenseClaim, useExpenseCategories } from './expenseApi';
 import { useEmployees } from '@/features/employees/employeeApi';
 import type { ExpenseClaimPayload } from '@/types/expense';
@@ -88,22 +88,28 @@ export function ExpenseClaimFormDialog({ open, onClose }: Props) {
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             {serverError && <Alert severity="error">{serverError}</Alert>}
-            <TextField select label="Employee" {...text('employeeId')}>
-              <MenuItem value="">—</MenuItem>
-              {(employees?.content ?? []).map((e) => (
-                <MenuItem key={e.id} value={e.id}>
-                  {e.firstName} {e.lastName} ({e.employeeCode})
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField select label="Category" {...text('categoryId')}>
-              <MenuItem value="">—</MenuItem>
-              {(categories ?? []).map((c) => (
-                <MenuItem key={c.id} value={c.id}>
-                  {c.name}
-                </MenuItem>
-              ))}
-            </TextField>
+            <SearchSelect
+              label="Employee"
+              {...text('employeeId')}
+              options={[
+                { value: '', label: '—' },
+                ...(employees?.content ?? []).map((e) => ({
+                  value: String(e.id),
+                  label: `${e.firstName} ${e.lastName} (${e.employeeCode})`,
+                })),
+              ]}
+            />
+            <SearchSelect
+              label="Category"
+              {...text('categoryId')}
+              options={[
+                { value: '', label: '—' },
+                ...(categories ?? []).map((c) => ({
+                  value: String(c.id),
+                  label: c.name,
+                })),
+              ]}
+            />
             <Stack direction="row" spacing={2}>
               <TextField label="Amount" type="number" {...text('amount')} />
               <TextField label="Currency" {...text('currency')} />

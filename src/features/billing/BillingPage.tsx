@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   CircularProgress,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -15,10 +14,10 @@ import {
   TableHead,
   TablePagination,
   TableRow,
-  TextField,
   Typography,
 } from '@mui/material';
 import { humanize } from '@/lib/humanize';
+import { SearchSelect } from '@/components/SearchSelect';
 import AddIcon from '@mui/icons-material/Add';
 import { useCancelSubscription, useInvoices, useSubscription } from './billingApi';
 import { ChangePlanDialog } from './ChangePlanDialog';
@@ -101,8 +100,7 @@ export function BillingPage() {
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} justifyContent="space-between" sx={{ p: 2 }}>
-          <TextField
-            select
+          <SearchSelect
             size="small"
             label="Status"
             value={status}
@@ -111,14 +109,11 @@ export function BillingPage() {
               setPage(0);
             }}
             sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="">All statuses</MenuItem>
-            {INVOICE_STATUSES.map((s) => (
-              <MenuItem key={s} value={s}>
-                {humanize(s)}
-              </MenuItem>
-            ))}
-          </TextField>
+            options={[
+              { value: '', label: 'All statuses' },
+              ...INVOICE_STATUSES.map((s) => ({ value: s, label: humanize(s) })),
+            ]}
+          />
           {canManage && (
             <Button variant="contained" startIcon={<AddIcon />} onClick={() => setGenOpen(true)}>
               Generate invoice

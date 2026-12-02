@@ -16,6 +16,7 @@ import {
   Typography,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/DownloadOutlined';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useAllSalaries, type SalaryRow } from './payrollApi';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
@@ -123,17 +124,18 @@ export function SalaryTable() {
           All employee salaries
         </Typography>
         <Stack direction="row" spacing={1.5}>
-          <TextField
-            select
+          <SearchSelect
             size="small"
             label="Period"
+            disableClearable
             value={period}
             onChange={(e) => setPeriod(e.target.value as 'MONTHLY' | 'YEARLY')}
             sx={{ minWidth: 120 }}
-          >
-            <MenuItem value="MONTHLY">Monthly</MenuItem>
-            <MenuItem value="YEARLY">Yearly</MenuItem>
-          </TextField>
+            options={[
+              { value: 'MONTHLY', label: 'Monthly' },
+              { value: 'YEARLY', label: 'Yearly' },
+            ]}
+          />
           <TextField
             size="small"
             placeholder="Filter by name, code or email"

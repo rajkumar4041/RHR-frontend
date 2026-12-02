@@ -8,10 +8,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   Stack,
-  TextField,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useGeneratePayslip } from './payrollApi';
 import { useEmployees } from '@/features/employees/employeeApi';
 import type { GeneratePayslipPayload } from '@/types/payroll';
@@ -93,29 +92,30 @@ export function GeneratePayslipDialog({ open, onClose }: Props) {
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             {serverError && <Alert severity="error">{serverError}</Alert>}
-            <TextField select label="Employee" {...field('employeeId')}>
-              <MenuItem value="">—</MenuItem>
-              {(employees?.content ?? []).map((e) => (
-                <MenuItem key={e.id} value={e.id}>
-                  {e.firstName} {e.lastName} ({e.employeeCode})
-                </MenuItem>
-              ))}
-            </TextField>
+            <SearchSelect
+              label="Employee"
+              {...field('employeeId')}
+              options={[
+                { value: '', label: '—' },
+                ...(employees?.content ?? []).map((e) => ({
+                  value: String(e.id),
+                  label: `${e.firstName} ${e.lastName} (${e.employeeCode})`,
+                })),
+              ]}
+            />
             <Stack direction="row" spacing={2}>
-              <TextField select label="Month" {...field('month')}>
-                {MONTHS.map((m, i) => (
-                  <MenuItem key={m} value={i + 1}>
-                    {m}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField select label="Year" {...field('year')}>
-                {YEARS.map((y) => (
-                  <MenuItem key={y} value={y}>
-                    {y}
-                  </MenuItem>
-                ))}
-              </TextField>
+              <SearchSelect
+                label="Month"
+                {...field('month')}
+                disableClearable
+                options={MONTHS.map((m, i) => ({ value: String(i + 1), label: m }))}
+              />
+              <SearchSelect
+                label="Year"
+                {...field('year')}
+                disableClearable
+                options={YEARS.map((y) => ({ value: String(y), label: String(y) }))}
+              />
             </Stack>
           </Stack>
         </DialogContent>

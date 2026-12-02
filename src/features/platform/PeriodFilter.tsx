@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Chip, Stack, TextField } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import type { Period } from './platformApi';
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -51,23 +52,14 @@ export function PeriodFilter({ value, onChange }: PeriodFilterProps) {
         />
       ))}
 
-      <TextField
-        select
+      <SearchSelect
         size="small"
         label="Year"
         value={mode === 'byYear' && value.from ? value.from.slice(0, 4) : ''}
         onChange={(e) => pickYear(Number(e.target.value))}
         sx={{ minWidth: 110 }}
-        SelectProps={{ native: true }}
-        InputLabelProps={{ shrink: true }}
-      >
-        <option value="" disabled />
-        {years.map((yy) => (
-          <option key={yy} value={yy}>
-            {yy}
-          </option>
-        ))}
-      </TextField>
+        options={years.map((yy) => ({ value: String(yy), label: String(yy) }))}
+      />
 
       <TextField
         type="date"

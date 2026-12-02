@@ -7,10 +7,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   Stack,
   TextField,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useState } from 'react';
 import { useAssignAsset } from './assetApi';
 import type { Asset, AssignAssetPayload } from '@/types/asset';
@@ -72,14 +72,17 @@ export function AssignAssetDialog({ open, asset, onClose }: Props) {
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             {serverError && <Alert severity="error">{serverError}</Alert>}
-            <TextField select label="Employee" {...text('employeeId')}>
-              <MenuItem value="">—</MenuItem>
-              {(employees?.content ?? []).map((e) => (
-                <MenuItem key={e.id} value={e.id}>
-                  {e.firstName} {e.lastName} ({e.employeeCode})
-                </MenuItem>
-              ))}
-            </TextField>
+            <SearchSelect
+              label="Employee"
+              {...text('employeeId')}
+              options={[
+                { value: '', label: '—' },
+                ...(employees?.content ?? []).map((e) => ({
+                  value: String(e.id),
+                  label: `${e.firstName} ${e.lastName} (${e.employeeCode})`,
+                })),
+              ]}
+            />
             <TextField label="Notes" multiline minRows={2} {...text('notes')} />
           </Stack>
         </DialogContent>

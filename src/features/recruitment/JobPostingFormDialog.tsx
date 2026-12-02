@@ -10,7 +10,6 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  MenuItem,
   Stack,
   TextField,
   Tooltip,
@@ -23,6 +22,7 @@ import { useCreateJobPosting, useUpdateJobPosting } from './recruitmentApi';
 import { useDepartments, useCreateDepartment } from '@/features/employees/employeeApi';
 import { useCompanySettings, useSetReferralNotifications } from '@/features/settings/settingsApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
+import { SearchSelect } from '@/components/SearchSelect';
 import type { JobPosting, JobPostingPayload } from '@/types/recruitment';
 import { errorMessage } from '@/lib/axios';
 
@@ -198,14 +198,14 @@ export function JobPostingFormDialog({ open, onClose, job }: Props) {
               {serverError && <Alert severity="error">{serverError}</Alert>}
               <TextField label="Title" {...text('title')} />
               <Stack direction="row" spacing={1} alignItems="flex-start">
-                <TextField select label="Department" {...text('departmentId')}>
-                  <MenuItem value="">No specific department</MenuItem>
-                  {(departments.data ?? []).map((d) => (
-                    <MenuItem key={d.id} value={d.id}>
-                      {d.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                <SearchSelect
+                  {...text('departmentId')}
+                  label="Department"
+                  options={[
+                    { value: '', label: 'No specific department' },
+                    ...(departments.data ?? []).map((d) => ({ value: d.id, label: d.name })),
+                  ]}
+                />
                 <Tooltip title="Add department" arrow>
                   <IconButton
                     color="primary"

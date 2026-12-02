@@ -6,7 +6,6 @@ import {
   Chip,
   CircularProgress,
   IconButton,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -16,10 +15,10 @@ import {
   TableHead,
   TablePagination,
   TableRow,
-  TextField,
   Tooltip,
   Typography,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/EditOutlined';
@@ -84,8 +83,7 @@ export function EmployeesPage() {
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} sx={{ p: 2 }}>
-          <TextField
-            select
+          <SearchSelect
             size="small"
             label="Status"
             value={status}
@@ -94,16 +92,12 @@ export function EmployeesPage() {
               setPage(0);
             }}
             sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="">All statuses</MenuItem>
-            {EMPLOYMENT_STATUSES.map((s) => (
-              <MenuItem key={s} value={s}>
-                {humanize(s)}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
+            options={[
+              { value: '', label: 'All statuses' },
+              ...EMPLOYMENT_STATUSES.map((s) => ({ value: s, label: humanize(s) })),
+            ]}
+          />
+          <SearchSelect
             size="small"
             label="Experience"
             value={minYears}
@@ -112,14 +106,11 @@ export function EmployeesPage() {
               setPage(0);
             }}
             sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="">Any experience</MenuItem>
-            {[1, 2, 3, 5, 10].map((y) => (
-              <MenuItem key={y} value={String(y)}>
-                {y}+ years
-              </MenuItem>
-            ))}
-          </TextField>
+            options={[
+              { value: '', label: 'Any experience' },
+              ...[1, 2, 3, 5, 10].map((y) => ({ value: String(y), label: `${y}+ years` })),
+            ]}
+          />
         </Stack>
 
         {isLoading ? (

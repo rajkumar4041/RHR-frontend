@@ -8,10 +8,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   Stack,
   TextField,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useCreateGoal, useUpdateGoal } from './performanceApi';
 import type { Goal, GoalCreatePayload, GoalUpdatePayload } from '@/types/performance';
 import { useEmployees } from '@/features/employees/employeeApi';
@@ -97,14 +97,18 @@ export function GoalFormDialog({ open, goal, onClose }: Props) {
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             {serverError && <Alert severity="error">{serverError}</Alert>}
-            <TextField select label="Employee" {...text('employeeId')} disabled={editing}>
-              <MenuItem value="">—</MenuItem>
-              {(employees?.content ?? []).map((e) => (
-                <MenuItem key={e.id} value={e.id}>
-                  {e.firstName} {e.lastName} ({e.employeeCode})
-                </MenuItem>
-              ))}
-            </TextField>
+            <SearchSelect
+              label="Employee"
+              {...text('employeeId')}
+              disabled={editing}
+              options={[
+                { value: '', label: '—' },
+                ...(employees?.content ?? []).map((e) => ({
+                  value: String(e.id),
+                  label: `${e.firstName} ${e.lastName} (${e.employeeCode})`,
+                })),
+              ]}
+            />
             <TextField label="Title" {...text('title')} />
             <TextField label="Description" multiline minRows={3} {...text('description')} />
             <Stack direction="row" spacing={2}>

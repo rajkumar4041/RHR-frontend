@@ -7,7 +7,6 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -19,6 +18,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import AddIcon from '@mui/icons-material/AddOutlined';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
@@ -167,37 +167,31 @@ export function AttendanceRules() {
         <DialogTitle>{draft?.id ? 'Edit attendance rule' : 'Add attendance rule'}</DialogTitle>
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
-            <TextField
-              select
+            <SearchSelect
               label="Applies to"
               value={draft?.roleCode ?? ''}
               // The scope (default vs role) is the rule's key — only choose it when creating.
               disabled={Boolean(draft?.id)}
               onChange={(e) => setDraft((d) => (d ? { ...d, roleCode: e.target.value } : d))}
               helperText="Company default applies to everyone unless a role rule overrides it."
-            >
-              <MenuItem value="">Company default</MenuItem>
-              {ROLE_OPTIONS.map((role) => (
-                <MenuItem key={role} value={role}>
-                  {role}
-                </MenuItem>
-              ))}
-            </TextField>
+              options={[
+                { value: '', label: 'Company default' },
+                ...ROLE_OPTIONS.map((role) => ({ value: role, label: role })),
+              ]}
+            />
 
-            <TextField
-              select
+            <SearchSelect
               label="Calculation"
+              disableClearable
               value={draft?.calcMode ?? 'FIRST_LAST_SPAN'}
               onChange={(e) =>
                 setDraft((d) => (d ? { ...d, calcMode: e.target.value as AttendanceCalcMode } : d))
               }
-            >
-              {(Object.keys(MODE_LABEL) as AttendanceCalcMode[]).map((m) => (
-                <MenuItem key={m} value={m}>
-                  {MODE_LABEL[m]}
-                </MenuItem>
-              ))}
-            </TextField>
+              options={(Object.keys(MODE_LABEL) as AttendanceCalcMode[]).map((m) => ({
+                value: m,
+                label: MODE_LABEL[m],
+              }))}
+            />
 
             <Stack direction="row" spacing={2}>
               <TextField

@@ -10,7 +10,6 @@ import {
   DialogTitle,
   Grid,
   IconButton,
-  MenuItem,
   Paper,
   Stack,
   Table,
@@ -18,10 +17,10 @@ import {
   TableCell,
   TableHead,
   TableRow,
-  TextField,
   Tooltip,
   Typography,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import GroupAddIcon from '@mui/icons-material/GroupAddOutlined';
 import DownloadIcon from '@mui/icons-material/DownloadOutlined';
 import EditIcon from '@mui/icons-material/EditOutlined';
@@ -288,22 +287,20 @@ export function ReceivedTab() {
         onClose={() => setEditReferral(null)}
       />
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
-        <TextField
-          select
+        <SearchSelect
           size="small"
           label="Filter by position"
           value={jobPostingId}
           onChange={(e) => setJobPostingId(e.target.value)}
           sx={{ minWidth: 280 }}
-        >
-          <MenuItem value="">All positions</MenuItem>
-          {positionOptions.map((p) => (
-            <MenuItem key={p.jobPostingId} value={p.jobPostingId}>
-              {p.title}
-              {p.departmentName ? ` · ${p.departmentName}` : ''} ({p.referralCount})
-            </MenuItem>
-          ))}
-        </TextField>
+          options={[
+            { value: '', label: 'All positions' },
+            ...positionOptions.map((p) => ({
+              value: String(p.jobPostingId),
+              label: `${p.title}${p.departmentName ? ` · ${p.departmentName}` : ''} (${p.referralCount})`,
+            })),
+          ]}
+        />
         <Typography variant="body2" color="text.secondary">
           {rows.length} referral{rows.length === 1 ? '' : 's'}
           {jobPostingId ? ' for this position' : ' across all positions'}
@@ -358,22 +355,16 @@ export function ReceivedTab() {
                   <TableCell>{r.relationship ?? '—'}</TableCell>
                   <TableCell align="right">{r.yearsExperience != null ? `${r.yearsExperience} yr` : '—'}</TableCell>
                   <TableCell>
-                    <TextField
-                      select
+                    <SearchSelect
                       size="small"
                       value={r.status}
                       onChange={(e) =>
                         updateStatus.mutate({ id: r.id, status: e.target.value as ReferralStatus })
                       }
-                      variant="standard"
+                      disableClearable
                       sx={{ minWidth: 130 }}
-                    >
-                      {REFERRAL_STATUSES.map((s) => (
-                        <MenuItem key={s} value={s}>
-                          {humanize(s)}
-                        </MenuItem>
-                      ))}
-                    </TextField>
+                      options={REFERRAL_STATUSES.map((s) => ({ value: s, label: humanize(s) }))}
+                    />
                   </TableCell>
                   <TableCell align="right">
                     {r.hasResume ? (

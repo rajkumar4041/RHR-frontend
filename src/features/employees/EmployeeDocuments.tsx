@@ -4,17 +4,16 @@ import {
   Chip,
   CircularProgress,
   IconButton,
-  MenuItem,
   Stack,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
-  TextField,
   Tooltip,
   Typography,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
 import DownloadIcon from '@mui/icons-material/DownloadOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
@@ -67,20 +66,15 @@ export function EmployeeDocuments({ employeeId }: { employeeId: string }) {
       </Typography>
 
       <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1.5 }}>
-        <TextField
-          select
+        <SearchSelect
           size="small"
           label="Type"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
+          disableClearable
           sx={{ minWidth: 180 }}
-        >
-          {CATEGORIES.map((c) => (
-            <MenuItem key={c.value} value={c.value}>
-              {c.label}
-            </MenuItem>
-          ))}
-        </TextField>
+          options={CATEGORIES.map((c) => ({ value: c.value, label: c.label }))}
+        />
         <input ref={inputRef} type="file" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
         <IconButton color="primary" disabled={upload.isPending} onClick={() => inputRef.current?.click()}>
           <UploadIcon />

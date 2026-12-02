@@ -8,10 +8,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   Stack,
   TextField,
 } from '@mui/material';
+import { SearchSelect } from '@/components/SearchSelect';
 import { humanize } from '@/lib/humanize';
 import { useCreateTicket } from './helpdeskApi';
 import { useUsers } from '@/features/users/usersApi';
@@ -90,22 +90,24 @@ export function TicketFormDialog({ open, onClose }: Props) {
             />
             <Stack direction="row" spacing={2}>
               <TextField label="Category" {...text('category')} />
-              <TextField select label="Priority" {...text('priority')}>
-                {TICKET_PRIORITIES.map((p) => (
-                  <MenuItem key={p} value={p}>
-                    {humanize(p)}
-                  </MenuItem>
-                ))}
-              </TextField>
+              <SearchSelect
+                label="Priority"
+                disableClearable
+                {...text('priority')}
+                options={TICKET_PRIORITIES.map((p) => ({ value: p, label: humanize(p) }))}
+              />
             </Stack>
-            <TextField select label="Assign to (optional)" {...text('assignedToUserId')}>
-              <MenuItem value="">Unassigned</MenuItem>
-              {(users ?? []).map((u) => (
-                <MenuItem key={u.id} value={u.id}>
-                  {u.name} — {u.roles.join(', ') || 'User'}
-                </MenuItem>
-              ))}
-            </TextField>
+            <SearchSelect
+              label="Assign to (optional)"
+              {...text('assignedToUserId')}
+              options={[
+                { value: '', label: 'Unassigned' },
+                ...(users ?? []).map((u) => ({
+                  value: String(u.id),
+                  label: `${u.name} — ${u.roles.join(', ') || 'User'}`,
+                })),
+              ]}
+            />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
