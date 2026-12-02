@@ -28,6 +28,7 @@ import {
   useDesignations,
   useUpdateEmployee,
   useAdminUploadDocument,
+  useInviteEmployeeLogin,
 } from './employeeApi';
 import { useAssignSalaryStructure } from '@/features/payroll/payrollApi';
 import { EmployeeDocuments } from './EmployeeDocuments';
@@ -67,6 +68,17 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
   const update = useUpdateEmployee(employee?.id ?? '');
   const assignSalary = useAssignSalaryStructure();
   const uploadDoc = useAdminUploadDocument();
+  const invite = useInviteEmployeeLogin();
+  const [inviteMsg, setInviteMsg] = useState<string | null>(null);
+  const sendInvite = async () => {
+    setInviteMsg(null);
+    try {
+      await invite.mutateAsync(employee!.id);
+      setInviteMsg('Set-password link sent to ' + employee!.email);
+    } catch (err) {
+      setInviteMsg(errorMessage(err, 'Could not send the link'));
+    }
+  };
   const { data: departments } = useDepartments();
   const { data: designations } = useDesignations();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -206,6 +218,31 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
 
             {editing && employee ? (
               <>
+                <Divider />
+                <Box>
+                  <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 0.5 }}>
+                    Login access
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {employee.hasLogin
+                      ? 'This employee has a login. Resend the set-password link if they haven’t set it yet.'
+                      : 'No login yet. Create one and email a set-password link.'}
+                  </Typography>
+                  <Box sx={{ mt: 1 }}>
+                    <Button variant="outlined" size="small" disabled={invite.isPending} onClick={sendInvite}>
+                      {invite.isPending
+                        ? 'Sending…'
+                        : employee.hasLogin
+                          ? 'Resend set-password link'
+                          : 'Create login & send link'}
+                    </Button>
+                  </Box>
+                  {inviteMsg && (
+                    <Alert severity="info" sx={{ mt: 1 }}>
+                      {inviteMsg}
+                    </Alert>
+                  )}
+                </Box>
                 <Divider />
                 <EmployeeDocuments employeeId={employee.id} />
               </>

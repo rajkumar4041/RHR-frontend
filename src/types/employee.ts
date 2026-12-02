@@ -24,6 +24,7 @@ export interface Employee {
   employmentStatus: EmploymentStatus;
   grossSalary?: number | null;
   netSalary?: number | null;
+  hasLogin?: boolean;
   createdAt: string;
 }
 

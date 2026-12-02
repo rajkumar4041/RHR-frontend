@@ -192,6 +192,16 @@ export function useUpdateEmployee(id: string) {
   });
 }
 
+/** Create (if needed) the employee's login and (re)send a set-password link. */
+export function useInviteEmployeeLogin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) =>
+      unwrap(await http.post<ApiResponse<Employee>>(`/employees/${id}/invite`, {})),
+    onSuccess: () => qc.invalidateQueries({ queryKey: employeeKeys.all }),
+  });
+}
+
 export function useDeleteEmployee() {
   const qc = useQueryClient();
   return useMutation({
