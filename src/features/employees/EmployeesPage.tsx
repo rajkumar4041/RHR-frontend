@@ -31,6 +31,7 @@ import { EmployeeFormDialog } from './EmployeeFormDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EMPLOYMENT_STATUSES, type Employee, type EmploymentStatus } from '@/types/employee';
 import { useHasAnyRole } from '@/features/auth/useRoles';
+import { useDebounce } from '@/lib/useDebounce';
 
 const STATUS_COLOR: Record<EmploymentStatus, 'success' | 'warning' | 'error' | 'default'> = {
   ACTIVE: 'success',
@@ -66,12 +67,13 @@ export function EmployeesPage() {
   };
 
   const [q, setQ] = useState('');
+  const debouncedQ = useDebounce(q.trim(), 300);
   const { data, isLoading, isError, refetch } = useEmployees({
     page,
     size,
     status: status || undefined,
     minYears: minYears ? Number(minYears) : undefined,
-    q: q.trim() || undefined,
+    q: debouncedQ || undefined,
   });
   const showSalary = (data?.content ?? []).some((e) => e.grossSalary != null);
   const deleteEmployee = useDeleteEmployee();
