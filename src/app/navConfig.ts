@@ -47,7 +47,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Recruitment', to: '/recruitment', icon: WorkIcon, roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER'] },
   // Hiring roles get Refer + Referrals received as tabs inside Recruitment instead.
   { label: 'Refer', to: '/refer', icon: GroupAddIcon, hideForRoles: ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER'] },
-  { label: 'Performance', to: '/performance', icon: TrendingUpIcon },
+  { label: 'Performance', to: '/performance', icon: TrendingUpIcon, upcoming: true },
   { label: 'My Team', to: '/my-team', icon: AccountTreeIcon },
   { label: 'Expenses', to: '/expense', icon: ReceiptIcon },
   { label: 'Assets', to: '/assets', icon: DevicesIcon },

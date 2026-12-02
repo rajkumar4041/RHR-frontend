@@ -16,7 +16,7 @@ import { AttendancePage } from '@/features/attendance/AttendancePage';
 import { PayrollPage } from '@/features/payroll/PayrollPage';
 import { RecruitmentPage } from '@/features/recruitment/RecruitmentPage';
 import { ReferPage } from '@/features/recruitment/ReferPage';
-import { PerformancePage } from '@/features/performance/PerformancePage';
+import { ComingSoonPage } from '@/components/ComingSoonPage';
 import { ExpensePage } from '@/features/expense/ExpensePage';
 import { AssetPage } from '@/features/asset/AssetPage';
 import { HelpdeskPage } from '@/features/helpdesk/HelpdeskPage';
@@ -67,7 +67,7 @@ export function AppRouter() {
           }
         />
         <Route path="/refer" element={<ReferPage />} />
-        <Route path="/performance" element={<PerformancePage />} />
+        <Route path="/performance" element={<ComingSoonPage title="Performance" />} />
         <Route path="/expense" element={<ExpensePage />} />
         <Route path="/assets" element={<AssetPage />} />
         <Route path="/helpdesk" element={<HelpdeskPage />} />

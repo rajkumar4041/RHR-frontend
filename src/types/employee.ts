@@ -53,6 +53,14 @@ export interface Department {
   name: string;
   code: string;
   description: string | null;
+  managerId: string | null;
+  managerName: string | null;
+}
+
+export interface DepartmentMember {
+  employeeId: string;
+  name: string;
+  employeeCode: string | null;
 }
 
 export interface Designation {

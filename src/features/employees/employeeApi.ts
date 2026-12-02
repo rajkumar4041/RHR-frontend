@@ -3,6 +3,7 @@ import { http, unwrap } from '@/lib/axios';
 import type { ApiResponse } from '@/types/api';
 import type {
   Department,
+  DepartmentMember,
   Designation,
   Employee,
   EmployeePayload,
@@ -210,12 +211,70 @@ export function useDepartments() {
   });
 }
 
+export interface DepartmentPayload {
+  name: string;
+  code: string;
+  description?: string | null;
+  managerId?: string | null;
+}
+
 export function useCreateDepartment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: { name: string; code: string; description?: string | null }) =>
+    mutationFn: async (payload: DepartmentPayload) =>
       unwrap(await http.post<ApiResponse<Department>>('/org/departments', payload)),
     onSuccess: () => qc.invalidateQueries({ queryKey: orgKeys.departments }),
+  });
+}
+
+export function useUpdateDepartment(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: DepartmentPayload) =>
+      unwrap(await http.put<ApiResponse<Department>>(`/org/departments/${id}`, payload)),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: orgKeys.departments });
+      qc.invalidateQueries({ queryKey: ['org', 'chart'] });
+    },
+  });
+}
+
+export function useDepartmentMembers(deptId?: string) {
+  return useQuery({
+    enabled: Boolean(deptId),
+    queryKey: ['org', 'departments', deptId, 'members'],
+    queryFn: async () =>
+      unwrap(await http.get<ApiResponse<DepartmentMember[]>>(`/org/departments/${deptId}/members`)),
+  });
+}
+
+export function useAssignDepartmentMembers(deptId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (employeeIds: string[]) =>
+      unwrap(
+        await http.post<ApiResponse<DepartmentMember[]>>(`/org/departments/${deptId}/members`, {
+          employeeIds,
+        }),
+      ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['org', 'departments', deptId, 'members'] });
+      qc.invalidateQueries({ queryKey: employeeKeys.all });
+      qc.invalidateQueries({ queryKey: ['org', 'chart'] });
+    },
+  });
+}
+
+export function useRemoveDepartmentMember(deptId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (employeeId: string) => {
+      await http.delete(`/org/departments/${deptId}/members/${employeeId}`);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['org', 'departments', deptId, 'members'] });
+      qc.invalidateQueries({ queryKey: employeeKeys.all });
+    },
   });
 }
 
@@ -225,5 +284,14 @@ export function useDesignations() {
     queryFn: async () =>
       unwrap(await http.get<ApiResponse<Designation[]>>('/org/designations')),
     staleTime: 5 * 60_000,
+  });
+}
+
+export function useCreateDesignation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: { title: string; code: string }) =>
+      unwrap(await http.post<ApiResponse<Designation>>('/org/designations', payload)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: orgKeys.designations }),
   });
 }
