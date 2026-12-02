@@ -29,6 +29,10 @@ import { useEmployees } from '@/features/employees/employeeApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
 import type { AttendanceStatus } from '@/types/attendance';
 
+// Punch-machine (biometric/card/face) management UI is hidden until we're ready
+// to integrate and test with real devices. Flip to true to re-enable it.
+const SHOW_PUNCH_DEVICES = false;
+
 const STATUS_COLOR: Record<AttendanceStatus, 'success' | 'warning' | 'error' | 'default'> = {
   PRESENT: 'success',
   HALF_DAY: 'warning',
@@ -103,7 +107,7 @@ export function AttendancePage() {
       <PunchCard />
 
       {canManageRules && <AttendanceRules />}
-      {canManageRules && <DevicesPanel />}
+      {SHOW_PUNCH_DEVICES && canManageRules && <DevicesPanel />}
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         {canViewAll && (
