@@ -39,6 +39,9 @@ export interface HomeData {
   birthdays: HomePerson[];
   anniversaries: HomeAnniversary[];
   leaveBalances: HomeBalance[];
+  myRegularizationsThisMonth: number;
+  myLeavesThisMonth: number;
+  myWfhThisMonth: number;
 }
 
 export interface StatCount {
