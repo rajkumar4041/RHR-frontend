@@ -9,6 +9,7 @@ import { AppLayout } from '@/app/layout/AppLayout';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { EmployeesPage } from '@/features/employees/EmployeesPage';
 import { DocumentsPage } from '@/features/employees/DocumentsPage';
+import { DepartmentsPage } from '@/features/employees/DepartmentsPage';
 import { MyTeamPage } from '@/features/org/MyTeamPage';
 import { LeavePage } from '@/features/leave/LeavePage';
 import { AttendancePage } from '@/features/attendance/AttendancePage';
@@ -44,6 +45,14 @@ export function AppRouter() {
       >
         <Route path="/" element={<DashboardPage />} />
         <Route path="/employees" element={<EmployeesPage />} />
+        <Route
+          path="/departments"
+          element={
+            <RoleRoute roles={['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER']}>
+              <DepartmentsPage />
+            </RoleRoute>
+          }
+        />
         <Route path="/my-team" element={<MyTeamPage />} />
         <Route path="/documents" element={<DocumentsPage />} />
         <Route path="/attendance" element={<AttendancePage />} />

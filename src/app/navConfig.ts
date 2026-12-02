@@ -14,6 +14,7 @@ import ShieldIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import FolderIcon from '@mui/icons-material/FolderCopyOutlined';
 import GroupAddIcon from '@mui/icons-material/GroupAddOutlined';
 import AccountTreeIcon from '@mui/icons-material/AccountTreeOutlined';
+import ApartmentIcon from '@mui/icons-material/ApartmentOutlined';
 import type { SvgIconComponent } from '@mui/icons-material';
 
 export interface NavItem {
@@ -33,6 +34,12 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', to: '/', icon: DashboardIcon },
   { label: 'Employees', to: '/employees', icon: PeopleIcon },
+  {
+    label: 'Departments',
+    to: '/departments',
+    icon: ApartmentIcon,
+    roles: ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE', 'RECRUITER'],
+  },
   { label: 'Documents', to: '/documents', icon: FolderIcon },
   { label: 'Attendance', to: '/attendance', icon: AccessTimeIcon },
   { label: 'Leave', to: '/leave', icon: EventNoteIcon },
