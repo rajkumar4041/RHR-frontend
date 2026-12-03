@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -13,6 +15,8 @@ import LoginIcon from '@mui/icons-material/LoginOutlined';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import SensorsIcon from '@mui/icons-material/SensorsOutlined';
 import { useMyDay, usePunch } from './attendanceApi';
+import { getCurrentCoords } from '@/lib/geolocation';
+import { errorMessage } from '@/lib/axios';
 
 const STATUS_COLOR: Record<string, 'success' | 'warning' | 'error' | 'default'> = {
   PRESENT: 'success',
@@ -28,9 +32,28 @@ const time = (iso: string) =>
 export function PunchCard() {
   const { data, isLoading } = useMyDay();
   const punch = usePunch();
+  const [error, setError] = useState<string | null>(null);
 
   const nextIn = data?.nextPunchType !== 'OUT';
   const hours = data?.hoursWorked ?? 0;
+
+  // Capture the browser location so the server can geofence the punch. If the
+  // location can't be read, we still try — the server allows it when no office
+  // locations are configured and otherwise returns a clear message.
+  const handlePunch = async () => {
+    setError(null);
+    let coords: { latitude: number; longitude: number } | undefined;
+    try {
+      coords = await getCurrentCoords();
+    } catch {
+      coords = undefined;
+    }
+    try {
+      await punch.mutateAsync(coords);
+    } catch (err) {
+      setError(errorMessage(err, 'Could not record your punch.'));
+    }
+  };
 
   return (
     <Paper elevation={0} sx={{ p: 3, border: '1px solid', borderColor: 'divider' }}>
@@ -69,12 +92,18 @@ export function PunchCard() {
           color={nextIn ? 'primary' : 'error'}
           startIcon={nextIn ? <LoginIcon /> : <LogoutIcon />}
           disabled={punch.isPending || isLoading}
-          onClick={() => punch.mutate()}
+          onClick={handlePunch}
           sx={{ minWidth: 160 }}
         >
-          {nextIn ? 'Punch in' : 'Punch out'}
+          {punch.isPending ? 'Locating…' : nextIn ? 'Punch in' : 'Punch out'}
         </Button>
       </Stack>
+
+      {error && (
+        <Alert severity="error" sx={{ mt: 2 }} onClose={() => setError(null)}>
+          {error}
+        </Alert>
+      )}
 
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>

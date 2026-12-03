@@ -108,8 +108,61 @@ export function useMyDay(date?: string) {
 export function usePunch() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async () => unwrap(await http.post<ApiResponse<DayPunches>>('/attendance/punch', {})),
+    mutationFn: async (coords?: { latitude: number; longitude: number }) =>
+      unwrap(await http.post<ApiResponse<DayPunches>>('/attendance/punch', coords ?? {})),
     onSuccess: () => qc.invalidateQueries({ queryKey: attendanceKeys.all }),
+  });
+}
+
+// --- Office locations (geofencing) ----------------------------------------
+export interface OfficeLocation {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  radiusMeters: number;
+  active: boolean;
+}
+
+export interface OfficeLocationPayload {
+  name: string;
+  latitude: number;
+  longitude: number;
+  radiusMeters: number;
+  active?: boolean;
+}
+
+const officeLocationKeys = [...attendanceKeys.all, 'locations'] as const;
+
+export function useOfficeLocations(enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: officeLocationKeys,
+    queryFn: async () =>
+      unwrap(await http.get<ApiResponse<OfficeLocation[]>>('/attendance/locations')),
+  });
+}
+
+export function useSaveOfficeLocation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...payload }: OfficeLocationPayload & { id?: string }) =>
+      unwrap(
+        id
+          ? await http.put<ApiResponse<OfficeLocation>>(`/attendance/locations/${id}`, payload)
+          : await http.post<ApiResponse<OfficeLocation>>('/attendance/locations', payload),
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: officeLocationKeys }),
+  });
+}
+
+export function useDeleteOfficeLocation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await http.delete(`/attendance/locations/${id}`);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: officeLocationKeys }),
   });
 }
 

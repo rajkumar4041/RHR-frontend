@@ -24,6 +24,7 @@ import { CheckDialog } from './CheckDialog';
 import { AttendanceRequests } from './AttendanceRequests';
 import { PunchCard } from './PunchCard';
 import { AttendanceRules } from './AttendanceRules';
+import { OfficeLocationsPanel } from './OfficeLocationsPanel';
 import { DevicesPanel } from './DevicesPanel';
 import { useEmployees } from '@/features/employees/employeeApi';
 import { useHasAnyRole } from '@/features/auth/useRoles';
@@ -107,6 +108,7 @@ export function AttendancePage() {
       <PunchCard />
 
       {canManageRules && <AttendanceRules />}
+      {canWrite && <OfficeLocationsPanel />}
       {SHOW_PUNCH_DEVICES && canManageRules && <DevicesPanel />}
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
