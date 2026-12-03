@@ -109,6 +109,7 @@ export function LeavePage() {
               <Table>
                 <TableHead>
                   <TableRow>
+                    <TableCell>Employee</TableCell>
                     <TableCell>Type</TableCell>
                     <TableCell>Dates</TableCell>
                     <TableCell align="right">Days</TableCell>
@@ -120,6 +121,7 @@ export function LeavePage() {
                 <TableBody>
                   {data.content.map((r) => (
                     <TableRow key={r.id} hover>
+                      <TableCell>{r.employeeName ?? '—'}</TableCell>
                       <TableCell>{typeName(r.leaveTypeId)}</TableCell>
                       <TableCell>
                         {r.startDate} → {r.endDate}

@@ -9,6 +9,8 @@ export interface NotificationItem {
   title: string;
   message: string | null;
   link: string | null;
+  entityType: string | null;
+  entityId: string | null;
   read: boolean;
   createdAt: string;
 }
@@ -53,5 +55,41 @@ export function useMarkAllRead() {
       await http.post('/notifications/read-all', {});
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: notificationKeys.all }),
+  });
+}
+
+/** Request types that can be approved/rejected straight from a notification. */
+const DECIDE_PATHS: Record<string, string> = {
+  LEAVE: '/leave/requests',
+  REGULARIZATION: '/attendance/regularizations',
+  WFH: '/attendance/wfh',
+};
+
+export function isDecidable(entityType: string | null): boolean {
+  return Boolean(entityType && entityType in DECIDE_PATHS);
+}
+
+/** Approve or reject the request a notification points at, then refresh related views. */
+export function useDecideFromNotification() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      entityType,
+      entityId,
+      action,
+    }: {
+      entityType: string;
+      entityId: string;
+      action: 'approve' | 'reject';
+    }) => {
+      const base = DECIDE_PATHS[entityType];
+      if (!base) throw new Error(`Cannot act on ${entityType} from a notification`);
+      await http.post(`${base}/${entityId}/${action}`, {});
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: notificationKeys.all });
+      qc.invalidateQueries({ queryKey: ['leave'] });
+      qc.invalidateQueries({ queryKey: ['attendance'] });
+    },
   });
 }

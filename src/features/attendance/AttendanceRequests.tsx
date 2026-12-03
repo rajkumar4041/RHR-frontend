@@ -74,6 +74,7 @@ export function AttendanceRequests() {
           <Table size="small">
             <TableHead>
               <TableRow>
+                <TableCell>Employee</TableCell>
                 <TableCell>Date</TableCell>
                 <TableCell>Reason</TableCell>
                 <TableCell>Status</TableCell>
@@ -83,6 +84,7 @@ export function AttendanceRequests() {
             <TableBody>
               {(regs?.content ?? []).map((r) => (
                 <TableRow key={r.id}>
+                  <TableCell>{r.employeeName ?? '—'}</TableCell>
                   <TableCell>{r.workDate}</TableCell>
                   <TableCell>{r.reason ?? '—'}</TableCell>
                   <TableCell>
@@ -115,6 +117,7 @@ export function AttendanceRequests() {
           <Table size="small">
             <TableHead>
               <TableRow>
+                <TableCell>Employee</TableCell>
                 <TableCell>Dates</TableCell>
                 <TableCell>Reason</TableCell>
                 <TableCell>Status</TableCell>
@@ -124,6 +127,7 @@ export function AttendanceRequests() {
             <TableBody>
               {(wfh?.content ?? []).map((r) => (
                 <TableRow key={r.id}>
+                  <TableCell>{r.employeeName ?? '—'}</TableCell>
                   <TableCell>
                     {r.startDate} → {r.endDate}
                   </TableCell>

@@ -69,7 +69,16 @@ export function PlanRequestsCard() {
                     {r.companyName}
                   </Typography>
                 </TableCell>
-                <TableCell>{r.requesterEmail}</TableCell>
+                <TableCell>
+                  {r.requesterName && (
+                    <Typography variant="body2" fontWeight={600}>
+                      {r.requesterName}
+                    </Typography>
+                  )}
+                  <Typography variant="caption" color="text.secondary">
+                    {r.requesterEmail}
+                  </Typography>
+                </TableCell>
                 <TableCell>
                   <Chip
                     size="small"

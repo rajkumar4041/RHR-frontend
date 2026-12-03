@@ -14,7 +14,15 @@ import {
 } from '@mui/material';
 import NotificationsIcon from '@mui/icons-material/NotificationsNoneOutlined';
 import { useNavigate } from 'react-router-dom';
-import { useMarkAllRead, useMarkRead, useNotifications, useUnreadCount } from './notificationApi';
+import {
+  isDecidable,
+  useDecideFromNotification,
+  useMarkAllRead,
+  useMarkRead,
+  useNotifications,
+  useUnreadCount,
+} from './notificationApi';
+import { useHasAnyRole } from '@/features/auth/useRoles';
 
 export function NotificationBell() {
   const navigate = useNavigate();
@@ -23,6 +31,13 @@ export function NotificationBell() {
   const { data } = useNotifications();
   const markRead = useMarkRead();
   const markAll = useMarkAllRead();
+  const decide = useDecideFromNotification();
+  const canDecide = useHasAnyRole()(
+    'COMPANY_ADMIN',
+    'HR_MANAGER',
+    'DEPARTMENT_MANAGER',
+    'TEAM_LEADER',
+  );
 
   const items = data?.content ?? [];
   const count = unread?.count ?? 0;
@@ -59,25 +74,75 @@ export function NotificationBell() {
           </Box>
         ) : (
           <List disablePadding>
-            {items.map((n) => (
-              <ListItemButton
-                key={n.id}
-                onClick={() => {
-                  if (!n.read) markRead.mutate(n.id);
-                  if (n.link) {
-                    setAnchor(null);
-                    navigate(n.link);
-                  }
-                }}
-                sx={{ bgcolor: n.read ? 'transparent' : 'action.hover', alignItems: 'flex-start' }}
-              >
-                <ListItemText
-                  primary={n.title}
-                  secondary={n.message ?? undefined}
-                  primaryTypographyProps={{ fontWeight: n.read ? 400 : 600, variant: 'body2' }}
-                />
-              </ListItemButton>
-            ))}
+            {items.map((n) => {
+              const actionable =
+                canDecide && isDecidable(n.entityType) && Boolean(n.entityId) && !n.read;
+              return (
+                <ListItemButton
+                  key={n.id}
+                  onClick={() => {
+                    if (!n.read) markRead.mutate(n.id);
+                    if (n.link) {
+                      setAnchor(null);
+                      navigate(n.link);
+                    }
+                  }}
+                  sx={{
+                    bgcolor: n.read ? 'transparent' : 'action.hover',
+                    alignItems: 'flex-start',
+                    flexDirection: 'column',
+                  }}
+                >
+                  <ListItemText
+                    primary={n.title}
+                    secondary={n.message ?? undefined}
+                    primaryTypographyProps={{ fontWeight: n.read ? 400 : 600, variant: 'body2' }}
+                    sx={{ my: 0 }}
+                  />
+                  {actionable && (
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{ mt: 1 }}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Button
+                        size="small"
+                        variant="contained"
+                        color="success"
+                        disabled={decide.isPending}
+                        onClick={() => {
+                          decide.mutate({
+                            entityType: n.entityType as string,
+                            entityId: n.entityId as string,
+                            action: 'approve',
+                          });
+                          markRead.mutate(n.id);
+                        }}
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        color="error"
+                        disabled={decide.isPending}
+                        onClick={() => {
+                          decide.mutate({
+                            entityType: n.entityType as string,
+                            entityId: n.entityId as string,
+                            action: 'reject',
+                          });
+                          markRead.mutate(n.id);
+                        }}
+                      >
+                        Reject
+                      </Button>
+                    </Stack>
+                  )}
+                </ListItemButton>
+              );
+            })}
           </List>
         )}
       </Popover>

@@ -12,6 +12,7 @@ export interface Ticket {
   priority: TicketPriority;
   status: TicketStatus;
   raisedByUserId: string;
+  raisedByName: string | null;
   assignedToUserId: string | null;
 }
 

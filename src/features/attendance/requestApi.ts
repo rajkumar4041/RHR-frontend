@@ -8,6 +8,7 @@ export type RequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
 export interface RegularizationRequest {
   id: string;
   employeeId: string;
+  employeeName: string | null;
   workDate: string;
   checkIn: string | null;
   checkOut: string | null;
@@ -18,6 +19,7 @@ export interface RegularizationRequest {
 export interface WfhRequest {
   id: string;
   employeeId: string;
+  employeeName: string | null;
   startDate: string;
   endDate: string;
   reason: string | null;

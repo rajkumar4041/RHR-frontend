@@ -22,6 +22,7 @@ export interface LeaveTypePayload {
 export interface LeaveRequest {
   id: string;
   employeeId: string;
+  employeeName: string | null;
   leaveTypeId: string;
   startDate: string;
   endDate: string;

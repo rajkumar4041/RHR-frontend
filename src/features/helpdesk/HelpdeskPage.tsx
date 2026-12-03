@@ -128,6 +128,7 @@ export function HelpdeskPage() {
                 <TableHead>
                   <TableRow>
                     <TableCell>Subject</TableCell>
+                    <TableCell>Raised by</TableCell>
                     <TableCell>Category</TableCell>
                     <TableCell>Priority</TableCell>
                     <TableCell>Status</TableCell>
@@ -138,6 +139,7 @@ export function HelpdeskPage() {
                   {data.content.map((t) => (
                     <TableRow key={t.id} hover>
                       <TableCell>{t.subject}</TableCell>
+                      <TableCell>{t.raisedByName ?? '—'}</TableCell>
                       <TableCell>{t.category ?? '—'}</TableCell>
                       <TableCell>
                         <Chip

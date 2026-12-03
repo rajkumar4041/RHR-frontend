@@ -199,6 +199,7 @@ export function useRespondSupport() {
 export interface PlanRequestItem {
   id: string;
   companyName: string;
+  requesterName: string | null;
   requesterEmail: string;
   planType: 'UNLIMITED' | 'PER_EMPLOYEE';
   employeesStated: number | null;
