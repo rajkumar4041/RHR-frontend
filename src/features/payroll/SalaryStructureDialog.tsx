@@ -11,6 +11,7 @@ import {
   DialogTitle,
   Stack,
   TextField,
+  Typography,
 } from '@mui/material';
 import { SearchSelect } from '@/components/SearchSelect';
 import { useAssignSalaryStructure } from './payrollApi';
@@ -42,6 +43,7 @@ export function SalaryStructureDialog({ open, onClose }: Props) {
     enableReinitialize: true,
     initialValues: {
       employeeId: '',
+      period: 'MONTHLY',
       basic: '',
       hra: '',
       allowances: '',
@@ -52,13 +54,16 @@ export function SalaryStructureDialog({ open, onClose }: Props) {
     validationSchema: schema,
     onSubmit: async (values, helpers) => {
       setServerError(null);
+      // Structures are stored monthly; convert yearly inputs down.
+      const div = values.period === 'YEARLY' ? 12 : 1;
+      const monthly = (v: string | number) => Math.round((Number(v || 0) / div) * 100) / 100;
       const payload: SalaryStructurePayload = {
         employeeId: values.employeeId,
-        basic: Number(values.basic),
-        hra: Number(values.hra),
-        allowances: Number(values.allowances),
-        variable: Number(values.variable || 0),
-        deductions: Number(values.deductions),
+        basic: monthly(values.basic),
+        hra: monthly(values.hra),
+        allowances: monthly(values.allowances),
+        variable: monthly(values.variable),
+        deductions: monthly(values.deductions),
         effectiveFrom: values.effectiveFrom,
       };
       try {
@@ -99,6 +104,15 @@ export function SalaryStructureDialog({ open, onClose }: Props) {
                 })),
               ]}
             />
+            <SearchSelect
+              label="Amounts are"
+              disableClearable
+              {...text('period')}
+              options={[
+                { value: 'MONTHLY', label: 'Monthly' },
+                { value: 'YEARLY', label: 'Yearly (per annum)' },
+              ]}
+            />
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)' }, gap: 2 }}>
               <TextField label="Basic" type="number" {...text('basic')} />
               <TextField label="HRA" type="number" {...text('hra')} />
@@ -106,6 +120,11 @@ export function SalaryStructureDialog({ open, onClose }: Props) {
               <TextField label="Variable" type="number" {...text('variable')} />
               <TextField label="Deductions" type="number" {...text('deductions')} />
             </Box>
+            {formik.values.period === 'YEARLY' && (
+              <Typography variant="caption" color="text.secondary">
+                Yearly amounts are divided by 12 and stored as monthly figures.
+              </Typography>
+            )}
             <TextField
               label="Effective from"
               type="date"

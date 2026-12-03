@@ -128,6 +128,7 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
       employmentStatus: employee?.employmentStatus ?? 'ACTIVE',
       createLogin: true,
       // Optional salary (create only).
+      salPeriod: 'MONTHLY',
       salBasic: '',
       salHra: '',
       salAllowances: '',
@@ -157,13 +158,15 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
           const created = await create.mutateAsync(payload);
           // Optional salary: only when a basic amount was entered.
           if (Number(values.salBasic) > 0) {
+            const div = values.salPeriod === 'YEARLY' ? 12 : 1;
+            const monthly = (v: string | number) => Math.round((Number(v || 0) / div) * 100) / 100;
             await assignSalary.mutateAsync({
               employeeId: created.id,
-              basic: Number(values.salBasic),
-              hra: Number(values.salHra || 0),
-              allowances: Number(values.salAllowances || 0),
-              variable: Number(values.salVariable || 0),
-              deductions: Number(values.salDeductions || 0),
+              basic: monthly(values.salBasic),
+              hra: monthly(values.salHra),
+              allowances: monthly(values.salAllowances),
+              variable: monthly(values.salVariable),
+              deductions: monthly(values.salDeductions),
               effectiveFrom: values.salEffectiveFrom || new Date().toISOString().slice(0, 10),
             });
           }
@@ -312,6 +315,15 @@ export function EmployeeFormDialog({ open, employee, onClose }: Props) {
                 <Typography variant="subtitle2" fontWeight={700}>
                   Salary structure (optional)
                 </Typography>
+                <SearchSelect
+                  label="Amounts are"
+                  disableClearable
+                  {...text('salPeriod')}
+                  options={[
+                    { value: 'MONTHLY', label: 'Monthly' },
+                    { value: 'YEARLY', label: 'Yearly (per annum)' },
+                  ]}
+                />
                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)' }, gap: 2 }}>
                   <TextField label="Basic" type="number" {...text('salBasic')} />
                   <TextField label="HRA" type="number" {...text('salHra')} />
