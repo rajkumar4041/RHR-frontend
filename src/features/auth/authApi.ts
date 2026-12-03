@@ -26,7 +26,7 @@ async function fetchCurrentUser(): Promise<CurrentUser> {
 export function useUpdateProfile() {
   const setUser = useAuthStore((s) => s.setUser);
   return useMutation({
-    mutationFn: async (payload: { firstName: string; lastName: string }) =>
+    mutationFn: async (payload: { firstName: string; lastName: string; email: string }) =>
       unwrap(await http.put<ApiResponse<CurrentUser>>('/me/profile', payload)),
     onSuccess: (user) => setUser(user),
   });

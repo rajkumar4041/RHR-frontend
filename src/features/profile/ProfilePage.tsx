@@ -42,30 +42,41 @@ function EditProfileDialog({
   open,
   firstName,
   lastName,
+  email,
   onClose,
 }: {
   open: boolean;
   firstName: string;
   lastName: string;
+  email: string;
   onClose: () => void;
 }) {
   const update = useUpdateProfile();
   const [first, setFirst] = useState(firstName);
   const [last, setLast] = useState(lastName);
+  const [mail, setMail] = useState(email);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setFirst(firstName);
       setLast(lastName);
+      setMail(email);
       setError(null);
     }
-  }, [open, firstName, lastName]);
+  }, [open, firstName, lastName, email]);
+
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.trim());
+  const canSave = Boolean(first.trim() && last.trim() && emailValid);
 
   const submit = async () => {
     setError(null);
     try {
-      await update.mutateAsync({ firstName: first.trim(), lastName: last.trim() });
+      await update.mutateAsync({
+        firstName: first.trim(),
+        lastName: last.trim(),
+        email: mail.trim(),
+      });
       onClose();
     } catch (err) {
       setError(errorMessage(err, 'Could not update profile'));
@@ -80,13 +91,26 @@ function EditProfileDialog({
           {error && <Alert severity="error">{error}</Alert>}
           <TextField label="First name" value={first} onChange={(e) => setFirst(e.target.value)} fullWidth autoFocus />
           <TextField label="Last name" value={last} onChange={(e) => setLast(e.target.value)} fullWidth />
+          <TextField
+            label="Email"
+            type="email"
+            value={mail}
+            onChange={(e) => setMail(e.target.value)}
+            error={Boolean(mail.trim()) && !emailValid}
+            helperText={
+              Boolean(mail.trim()) && !emailValid
+                ? 'Enter a valid email'
+                : 'You sign in with this email.'
+            }
+            fullWidth
+          />
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
         <Button onClick={onClose} color="inherit">
           Cancel
         </Button>
-        <Button variant="contained" disabled={update.isPending || !first.trim() || !last.trim()} onClick={submit}>
+        <Button variant="contained" disabled={update.isPending || !canSave} onClick={submit}>
           {update.isPending ? 'Saving…' : 'Save'}
         </Button>
       </DialogActions>
@@ -138,6 +162,7 @@ function AboutPanel() {
         open={editOpen}
         firstName={user?.firstName ?? ''}
         lastName={user?.lastName ?? ''}
+        email={user?.email ?? ''}
         onClose={() => setEditOpen(false)}
       />
     </Paper>
