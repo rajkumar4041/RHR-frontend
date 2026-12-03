@@ -108,7 +108,7 @@ export function AttendancePage() {
       <PunchCard />
 
       {canManageRules && <AttendanceRules />}
-      {canWrite && <OfficeLocationsPanel />}
+      {canManageRules && <OfficeLocationsPanel />}
       {SHOW_PUNCH_DEVICES && canManageRules && <DevicesPanel />}
 
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
