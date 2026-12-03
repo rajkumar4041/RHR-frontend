@@ -46,17 +46,21 @@ export function MyTeamPage() {
   const roots = data?.roots ?? [];
   const meId = data?.meId ?? null;
 
+  // Locate the current user in the tree once, and derive their team from it.
+  const me = useMemo(() => (meId ? findWithParent(roots, meId) : null), [roots, meId]);
+  // Does the user actually have a team (a manager or any reports)?
+  const hasTeam = Boolean(me?.parent) || (me?.node.reports.length ?? 0) > 0;
+
   // "My team" = my manager's subtree (so I see peers), or my own subtree if I'm at the top.
   const teamRoots = useMemo<OrgNode[]>(() => {
-    if (!meId) return roots;
-    const found = findWithParent(roots, meId);
-    if (!found) return roots;
-    return [found.parent ?? found.node];
-  }, [roots, meId]);
+    if (!me) return roots;
+    return [me.parent ?? me.node];
+  }, [roots, me]);
 
-  // The whole-company view is admin-only; everyone else is pinned to their own team.
-  const showToggle = canSeeWholeCompany && Boolean(meId);
-  const whole = canSeeWholeCompany && (view === 'company' || !meId);
+  // Whole-company roles see the full chart; if they have no team assigned yet,
+  // fall back to the whole company instead of an empty "just me" view.
+  const showToggle = canSeeWholeCompany && Boolean(meId) && hasTeam;
+  const whole = canSeeWholeCompany && (view === 'company' || !meId || !hasTeam);
   const shown = whole ? roots : teamRoots;
 
   return (
