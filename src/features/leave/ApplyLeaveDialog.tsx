@@ -8,12 +8,17 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  IconButton,
   Stack,
   TextField,
+  Tooltip,
 } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import { SearchSelect } from '@/components/SearchSelect';
 import { useApplyLeave, useLeaveTypes } from './leaveApi';
+import { LeaveTypeFormDialog } from './LeaveTypeFormDialog';
 import { useEmployees } from '@/features/employees/employeeApi';
+import { useHasAnyRole } from '@/features/auth/useRoles';
 import { errorMessage } from '@/lib/axios';
 
 interface Props {
@@ -48,6 +53,8 @@ export function ApplyLeaveDialog({
   const { data: types } = useLeaveTypes();
   const { data: employees } = useEmployees({ page: 0, size: 100 });
   const [serverError, setServerError] = useState<string | null>(null);
+  const [addTypeOpen, setAddTypeOpen] = useState(false);
+  const canManageTypes = useHasAnyRole()('COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE');
 
   const formik = useFormik({
     enableReinitialize: true,
@@ -103,12 +110,21 @@ export function ApplyLeaveDialog({
                 label: `${e.firstName} ${e.lastName} (${e.employeeCode})`,
               }))}
             />
-            <SearchSelect
-              label="Leave type"
-              disableClearable
-              {...text('leaveTypeId')}
-              options={(types ?? []).map((t) => ({ value: String(t.id), label: t.name }))}
-            />
+            <Stack direction="row" spacing={0.5} alignItems="flex-start">
+              <SearchSelect
+                label="Leave type"
+                disableClearable
+                {...text('leaveTypeId')}
+                options={(types ?? []).map((t) => ({ value: String(t.id), label: t.name }))}
+              />
+              {canManageTypes && (
+                <Tooltip title="Add leave type" arrow>
+                  <IconButton color="primary" sx={{ mt: 0.5 }} onClick={() => setAddTypeOpen(true)}>
+                    <AddIcon />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </Stack>
             <Stack direction="row" spacing={2}>
               <TextField
                 label="Start date"
@@ -135,6 +151,13 @@ export function ApplyLeaveDialog({
           </Button>
         </DialogActions>
       </form>
+      {canManageTypes && (
+        <LeaveTypeFormDialog
+          open={addTypeOpen}
+          onClose={() => setAddTypeOpen(false)}
+          onSaved={(id) => formik.setFieldValue('leaveTypeId', id)}
+        />
+      )}
     </Dialog>
   );
 }

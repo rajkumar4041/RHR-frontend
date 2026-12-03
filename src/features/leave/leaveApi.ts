@@ -33,6 +33,15 @@ export function useCreateLeaveType() {
   });
 }
 
+export function useUpdateLeaveType(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: LeaveTypePayload) =>
+      unwrap(await http.put<ApiResponse<LeaveType>>(`/leave/types/${id}`, payload)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: leaveKeys.types }),
+  });
+}
+
 export function useLeaveRequests(page: number, size: number, status?: string) {
   return useQuery({
     queryKey: leaveKeys.requests(page, status),

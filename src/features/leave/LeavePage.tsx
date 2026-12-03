@@ -5,6 +5,7 @@ import {
   Button,
   Chip,
   CircularProgress,
+  IconButton,
   Paper,
   Stack,
   Table,
@@ -14,16 +15,17 @@ import {
   TableHead,
   TablePagination,
   TableRow,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import { SearchSelect } from '@/components/SearchSelect';
 import { humanize } from '@/lib/humanize';
 import AddIcon from '@mui/icons-material/Add';
-import TuneIcon from '@mui/icons-material/Tune';
+import EditIcon from '@mui/icons-material/EditOutlined';
 import { useDecideLeave, useLeaveRequests, useLeaveTypes } from './leaveApi';
 import { ApplyLeaveDialog } from './ApplyLeaveDialog';
-import { LeaveTypesDialog } from './LeaveTypesDialog';
-import { LEAVE_STATUSES, type LeaveStatus } from '@/types/leave';
+import { LeaveTypeFormDialog } from './LeaveTypeFormDialog';
+import { LEAVE_STATUSES, type LeaveStatus, type LeaveType } from '@/types/leave';
 import { useHasAnyRole } from '@/features/auth/useRoles';
 
 const STATUS_COLOR: Record<LeaveStatus, 'success' | 'warning' | 'error' | 'default'> = {
@@ -36,12 +38,16 @@ const STATUS_COLOR: Record<LeaveStatus, 'success' | 'warning' | 'error' | 'defau
 export function LeavePage() {
   const hasAnyRole = useHasAnyRole();
   const canDecide = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'DEPARTMENT_MANAGER', 'TEAM_LEADER');
+  const canManageTypes = hasAnyRole('COMPANY_ADMIN', 'HR_MANAGER', 'HR_EXECUTIVE');
 
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [status, setStatus] = useState('');
   const [applyOpen, setApplyOpen] = useState(false);
-  const [typesOpen, setTypesOpen] = useState(false);
+  const [typeForm, setTypeForm] = useState<{ open: boolean; type: LeaveType | null }>({
+    open: false,
+    type: null,
+  });
 
   const { data, isLoading, isError, refetch } = useLeaveRequests(page, size, status || undefined);
   const { data: types } = useLeaveTypes();
@@ -56,18 +62,14 @@ export function LeavePage() {
           <Typography variant="h4">Leave</Typography>
           <Typography color="text.secondary">Applications and approvals</Typography>
         </Box>
-        <Stack direction="row" spacing={1.5}>
-          {canDecide && (
-            <Button variant="outlined" startIcon={<TuneIcon />} onClick={() => setTypesOpen(true)}>
-              Leave types
-            </Button>
-          )}
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setApplyOpen(true)}>
-            Apply for leave
-          </Button>
-        </Stack>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setApplyOpen(true)}>
+          Apply for leave
+        </Button>
       </Stack>
 
+      <Typography variant="subtitle1" fontWeight={700}>
+        My leave status
+      </Typography>
       <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} sx={{ p: 2 }}>
           <SearchSelect
@@ -181,8 +183,68 @@ export function LeavePage() {
         )}
       </Paper>
 
+      {canManageTypes && (
+        <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ p: 2 }}>
+            <Typography variant="subtitle1" fontWeight={700}>
+              Leave types
+            </Typography>
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<AddIcon />}
+              onClick={() => setTypeForm({ open: true, type: null })}
+            >
+              Add leave type
+            </Button>
+          </Stack>
+          {(types ?? []).length === 0 ? (
+            <Box sx={{ p: 3, textAlign: 'center' }}>
+              <Typography variant="body2" color="text.secondary">
+                No leave types yet.
+              </Typography>
+            </Box>
+          ) : (
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Name</TableCell>
+                  <TableCell>Code</TableCell>
+                  <TableCell align="right">Days / yr</TableCell>
+                  <TableCell>Paid</TableCell>
+                  <TableCell>Carry forward</TableCell>
+                  <TableCell align="right">Edit</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {(types ?? []).map((t) => (
+                  <TableRow key={t.id} hover>
+                    <TableCell>{t.name}</TableCell>
+                    <TableCell>{t.code}</TableCell>
+                    <TableCell align="right">{t.daysPerYear}</TableCell>
+                    <TableCell>{t.paid ? 'Paid' : 'Unpaid'}</TableCell>
+                    <TableCell>{t.carryForward ? 'Yes' : 'No'}</TableCell>
+                    <TableCell align="right">
+                      <Tooltip title="Edit" arrow>
+                        <IconButton size="small" onClick={() => setTypeForm({ open: true, type: t })}>
+                          <EditIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </Paper>
+      )}
+
       <ApplyLeaveDialog open={applyOpen} onClose={() => setApplyOpen(false)} />
-      <LeaveTypesDialog open={typesOpen} onClose={() => setTypesOpen(false)} />
+      <LeaveTypeFormDialog
+        open={typeForm.open}
+        type={typeForm.type}
+        onClose={() => setTypeForm({ open: false, type: null })}
+      />
     </Stack>
   );
 }

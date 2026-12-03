@@ -5,68 +5,69 @@ import {
   Alert,
   Button,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
-  Divider,
   FormControlLabel,
-  List,
-  ListItem,
-  ListItemText,
   Stack,
   Switch,
   TextField,
-  Typography,
 } from '@mui/material';
-import { useCreateLeaveType, useLeaveTypes } from './leaveApi';
+import { useCreateLeaveType, useUpdateLeaveType } from './leaveApi';
+import type { LeaveType } from '@/types/leave';
 import { errorMessage } from '@/lib/axios';
 
 const schema = Yup.object({
   name: Yup.string().trim().required('Required').max(100),
   code: Yup.string().trim().required('Required').max(40),
-  daysPerYear: Yup.number().min(0, 'Must be ≥ 0').required('Required'),
+  daysPerYear: Yup.number().typeError('Enter a number').min(0, 'Must be ≥ 0').required('Required'),
 });
 
-export function LeaveTypesDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { data: types } = useLeaveTypes();
+interface Props {
+  open: boolean;
+  type?: LeaveType | null;
+  onClose: () => void;
+  /** Called with the created/updated type's id. */
+  onSaved?: (id: string) => void;
+}
+
+/** Add or edit a single leave type. */
+export function LeaveTypeFormDialog({ open, type, onClose, onSaved }: Props) {
+  const editing = Boolean(type);
   const create = useCreateLeaveType();
+  const update = useUpdateLeaveType(type?.id ?? '');
   const [serverError, setServerError] = useState<string | null>(null);
 
   const formik = useFormik({
-    initialValues: { name: '', code: '', daysPerYear: 0, paid: true, carryForward: false },
+    enableReinitialize: true,
+    initialValues: {
+      name: type?.name ?? '',
+      code: type?.code ?? '',
+      daysPerYear: type?.daysPerYear ?? 0,
+      paid: type?.paid ?? true,
+      carryForward: type?.carryForward ?? false,
+    },
     validationSchema: schema,
     onSubmit: async (values, helpers) => {
       setServerError(null);
+      const payload = { ...values, daysPerYear: Number(values.daysPerYear) };
       try {
-        await create.mutateAsync({ ...values, daysPerYear: Number(values.daysPerYear) });
+        const saved = editing ? await update.mutateAsync(payload) : await create.mutateAsync(payload);
         helpers.resetForm();
+        onSaved?.(saved.id);
+        onClose();
       } catch (err) {
-        setServerError(errorMessage(err, 'Could not create leave type'));
+        setServerError(errorMessage(err, 'Could not save leave type'));
       }
     },
   });
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Leave types</DialogTitle>
-      <DialogContent>
-        <List dense>
-          {(types ?? []).map((t) => (
-            <ListItem key={t.id} disableGutters>
-              <ListItemText
-                primary={`${t.name} (${t.code})`}
-                secondary={`${t.daysPerYear} days/yr · ${t.paid ? 'Paid' : 'Unpaid'}${t.carryForward ? ' · Carry forward' : ''}`}
-              />
-            </ListItem>
-          ))}
-          {(!types || types.length === 0) && (
-            <Typography variant="body2" color="text.secondary">
-              No leave types yet.
-            </Typography>
-          )}
-        </List>
-        <Divider sx={{ my: 2 }} />
-        <form onSubmit={formik.handleSubmit} noValidate>
-          <Stack spacing={2}>
+    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+      <form onSubmit={formik.handleSubmit} noValidate>
+        <DialogTitle>{editing ? 'Edit leave type' : 'Add leave type'}</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 1 }}>
             {serverError && <Alert severity="error">{serverError}</Alert>}
             <Stack direction="row" spacing={2}>
               <TextField
@@ -77,12 +78,13 @@ export function LeaveTypesDialog({ open, onClose }: { open: boolean; onClose: ()
                 error={Boolean(formik.touched.name && formik.errors.name)}
                 helperText={formik.touched.name && formik.errors.name}
                 fullWidth
+                autoFocus
               />
               <TextField
                 label="Code"
                 name="code"
                 value={formik.values.code}
-                onChange={formik.handleChange}
+                onChange={(e) => formik.setFieldValue('code', e.target.value.toUpperCase())}
                 error={Boolean(formik.touched.code && formik.errors.code)}
                 helperText={formik.touched.code && formik.errors.code}
                 fullWidth
@@ -99,37 +101,27 @@ export function LeaveTypesDialog({ open, onClose }: { open: boolean; onClose: ()
             />
             <Stack direction="row" spacing={2}>
               <FormControlLabel
-                control={
-                  <Switch
-                    name="paid"
-                    checked={formik.values.paid}
-                    onChange={formik.handleChange}
-                  />
-                }
+                control={<Switch name="paid" checked={formik.values.paid} onChange={formik.handleChange} />}
                 label="Paid"
               />
               <FormControlLabel
                 control={
-                  <Switch
-                    name="carryForward"
-                    checked={formik.values.carryForward}
-                    onChange={formik.handleChange}
-                  />
+                  <Switch name="carryForward" checked={formik.values.carryForward} onChange={formik.handleChange} />
                 }
                 label="Carry forward"
               />
             </Stack>
-            <Stack direction="row" spacing={2} justifyContent="flex-end">
-              <Button onClick={onClose} color="inherit">
-                Close
-              </Button>
-              <Button type="submit" variant="contained" disabled={formik.isSubmitting}>
-                Add type
-              </Button>
-            </Stack>
           </Stack>
-        </form>
-      </DialogContent>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={onClose} color="inherit">
+            Cancel
+          </Button>
+          <Button type="submit" variant="contained" disabled={formik.isSubmitting}>
+            {formik.isSubmitting ? 'Saving…' : editing ? 'Save changes' : 'Add type'}
+          </Button>
+        </DialogActions>
+      </form>
     </Dialog>
   );
 }
