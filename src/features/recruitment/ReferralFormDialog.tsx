@@ -2,7 +2,11 @@ import { useRef, useState } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Alert,
+  Box,
   Button,
   Dialog,
   DialogActions,
@@ -12,6 +16,7 @@ import {
   Typography,
   TextField,
 } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
 import { useCreateReferral, useUpdateReferral } from './referralApi';
 import type { Referral, ReferralPosition } from '@/types/recruitment';
@@ -45,6 +50,16 @@ export function ReferralFormDialog({ open, position, referral, onClose }: Props)
 
   const headerTitle = editing ? referral?.jobTitle : position?.title;
   const headerDept = editing ? referral?.departmentName : position?.departmentName;
+
+  // The full description the recruiter added, shown so the referrer knows the role.
+  const positionSections = position
+    ? [
+        { label: 'Overview', value: position.description },
+        { label: 'Must have the following skills', value: position.mustHaveSkills },
+        { label: 'Good to know', value: position.goodToKnow },
+        { label: 'Preferred candidate / plus points', value: position.preferredCandidate },
+      ].filter((s) => s.value && s.value.trim())
+    : [];
 
   const formik = useFormik({
     enableReinitialize: true,
@@ -116,6 +131,36 @@ export function ReferralFormDialog({ open, position, referral, onClose }: Props)
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             {serverError && <Alert severity="error">{serverError}</Alert>}
+
+            {positionSections.length > 0 && (
+              <Accordion
+                disableGutters
+                defaultExpanded
+                elevation={0}
+                sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, '&:before': { display: 'none' } }}
+              >
+                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                  <Typography variant="subtitle2" fontWeight={700}>
+                    Position details
+                  </Typography>
+                </AccordionSummary>
+                <AccordionDetails>
+                  <Stack spacing={1.5}>
+                    {positionSections.map((s) => (
+                      <Box key={s.label}>
+                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                          {s.label}
+                        </Typography>
+                        <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>
+                          {s.value}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                </AccordionDetails>
+              </Accordion>
+            )}
+
             <TextField label="Candidate name" {...field('candidateName')} />
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <TextField label="Candidate email" {...field('candidateEmail')} />
