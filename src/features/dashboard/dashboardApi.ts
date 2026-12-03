@@ -39,9 +39,15 @@ export interface HomeData {
   birthdays: HomePerson[];
   anniversaries: HomeAnniversary[];
   leaveBalances: HomeBalance[];
-  myRegularizationsThisMonth: number;
-  myLeavesThisMonth: number;
-  myWfhThisMonth: number;
+  myRegularizationsThisMonth: ApplyCount;
+  myLeavesThisMonth: ApplyCount;
+  myWfhThisMonth: ApplyCount;
+}
+
+export interface ApplyCount {
+  total: number;
+  pending: number;
+  approved: number;
 }
 
 export interface StatCount {
@@ -79,6 +85,17 @@ export function useAdminStats(enabled: boolean) {
     queryKey: dashboardKeys.adminStats,
     queryFn: async () => unwrap(await http.get<ApiResponse<AdminStats>>('/dashboard/admin-stats')),
     enabled,
+  });
+}
+
+/** Employees who joined in a specific month (year + 1-based month). */
+export function useNewJoiners(year: number, month: number) {
+  return useQuery({
+    queryKey: ['dashboard', 'new-joiners', year, month],
+    queryFn: async () =>
+      unwrap(
+        await http.get<ApiResponse<HomePerson[]>>(`/dashboard/new-joiners?year=${year}&month=${month}`),
+      ),
   });
 }
 
