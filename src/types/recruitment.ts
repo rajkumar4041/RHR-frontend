@@ -22,6 +22,9 @@ export interface JobPosting {
   preferredCandidate: string | null;
   openings: number;
   status: JobStatus;
+  postedById: string | null;
+  postedByName: string | null;
+  postedByEmail: string | null;
 }
 
 export interface JobPostingPayload {

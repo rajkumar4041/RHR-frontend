@@ -135,6 +135,7 @@ function JobPostingsTab({ canWrite }: { canWrite: boolean }) {
                   <TableRow>
                     <TableCell>Title</TableCell>
                     <TableCell>Department</TableCell>
+                    <TableCell>Posted by</TableCell>
                     <TableCell align="right">Openings</TableCell>
                     <TableCell>Status</TableCell>
                     {canWrite && <TableCell align="right">Actions</TableCell>}
@@ -145,6 +146,20 @@ function JobPostingsTab({ canWrite }: { canWrite: boolean }) {
                     <TableRow key={job.id} hover>
                       <TableCell>{job.title}</TableCell>
                       <TableCell>{job.departmentName ?? '—'}</TableCell>
+                      <TableCell>
+                        {job.postedByName ? (
+                          <>
+                            <Typography variant="body2">{job.postedByName}</Typography>
+                            {job.postedByEmail && (
+                              <Typography variant="caption" color="text.secondary">
+                                {job.postedByEmail}
+                              </Typography>
+                            )}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </TableCell>
                       <TableCell align="right">{job.openings}</TableCell>
                       <TableCell>
                         <Chip
