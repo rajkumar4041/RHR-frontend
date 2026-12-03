@@ -24,6 +24,7 @@ import AddIcon from '@mui/icons-material/Add';
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
 import { useCloseJobPosting, useJobPostings } from './recruitmentApi';
 import { JobPostingFormDialog } from './JobPostingFormDialog';
+import { JobDetailsDialog } from './JobDetailsDialog';
 import { CandidateFormDialog } from './CandidateFormDialog';
 import { ReferTab, ReceivedTab } from './ReferPage';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -71,6 +72,7 @@ function JobPostingsTab({ canWrite }: { canWrite: boolean }) {
   const [candidateFormOpen, setCandidateFormOpen] = useState(false);
   const [toEdit, setToEdit] = useState<JobPosting | null>(null);
   const [toClose, setToClose] = useState<JobPosting | null>(null);
+  const [toView, setToView] = useState<JobPosting | null>(null);
 
   const { data, isLoading, isError, refetch } = useJobPostings({
     page,
@@ -144,7 +146,16 @@ function JobPostingsTab({ canWrite }: { canWrite: boolean }) {
                 <TableBody>
                   {data.content.map((job) => (
                     <TableRow key={job.id} hover>
-                      <TableCell>{job.title}</TableCell>
+                      <TableCell>
+                        <Button
+                          variant="text"
+                          size="small"
+                          onClick={() => setToView(job)}
+                          sx={{ textTransform: 'none', p: 0, minWidth: 0, fontWeight: 600, justifyContent: 'flex-start' }}
+                        >
+                          {job.title}
+                        </Button>
+                      </TableCell>
                       <TableCell>{job.departmentName ?? '—'}</TableCell>
                       <TableCell>
                         {job.postedByName ? (
@@ -204,6 +215,7 @@ function JobPostingsTab({ canWrite }: { canWrite: boolean }) {
 
       <JobPostingFormDialog open={jobFormOpen} onClose={() => setJobFormOpen(false)} />
       <JobPostingFormDialog open={Boolean(toEdit)} job={toEdit} onClose={() => setToEdit(null)} />
+      <JobDetailsDialog job={toView} onClose={() => setToView(null)} />
       <CandidateFormDialog open={candidateFormOpen} onClose={() => setCandidateFormOpen(false)} />
 
       <ConfirmDialog
