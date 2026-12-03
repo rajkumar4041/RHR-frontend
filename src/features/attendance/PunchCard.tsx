@@ -15,6 +15,7 @@ import LoginIcon from '@mui/icons-material/LoginOutlined';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import SensorsIcon from '@mui/icons-material/SensorsOutlined';
 import { useMyDay, usePunch } from './attendanceApi';
+import { useCompanySettings } from '@/features/settings/settingsApi';
 import { getCurrentCoords } from '@/lib/geolocation';
 import { errorMessage } from '@/lib/axios';
 
@@ -31,22 +32,27 @@ const time = (iso: string) =>
 /** Employee self-service: punch in/out any number of times today. */
 export function PunchCard() {
   const { data, isLoading } = useMyDay();
+  const { data: settings } = useCompanySettings();
   const punch = usePunch();
   const [error, setError] = useState<string | null>(null);
 
   const nextIn = data?.nextPunchType !== 'OUT';
   const hours = data?.hoursWorked ?? 0;
+  // Punch-in is always geofenced; punch-out only when the company requires it.
+  const needLocation = nextIn || Boolean(settings?.geofencePunchOutEnabled);
 
-  // Capture the browser location so the server can geofence the punch. If the
-  // location can't be read, we still try — the server allows it when no office
+  // Only punching IN is geofenced, so we only need the location when clocking in.
+  // If it can't be read we still try — the server allows it when no office
   // locations are configured and otherwise returns a clear message.
   const handlePunch = async () => {
     setError(null);
     let coords: { latitude: number; longitude: number } | undefined;
-    try {
-      coords = await getCurrentCoords();
-    } catch {
-      coords = undefined;
+    if (needLocation) {
+      try {
+        coords = await getCurrentCoords();
+      } catch {
+        coords = undefined;
+      }
     }
     try {
       await punch.mutateAsync(coords);
@@ -95,7 +101,7 @@ export function PunchCard() {
           onClick={handlePunch}
           sx={{ minWidth: 160 }}
         >
-          {punch.isPending ? 'Locating…' : nextIn ? 'Punch in' : 'Punch out'}
+          {punch.isPending ? (needLocation ? 'Locating…' : 'Saving…') : nextIn ? 'Punch in' : 'Punch out'}
         </Button>
       </Stack>
 

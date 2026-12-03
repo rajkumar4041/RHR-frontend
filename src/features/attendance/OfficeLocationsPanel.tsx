@@ -34,6 +34,7 @@ import {
 } from './attendanceApi';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { getCurrentCoords } from '@/lib/geolocation';
+import { useCompanySettings, useSetGeofencePunchOut } from '@/features/settings/settingsApi';
 
 interface Draft {
   id?: string;
@@ -50,6 +51,8 @@ export function OfficeLocationsPanel() {
   const { data: locations, isLoading } = useOfficeLocations();
   const save = useSaveOfficeLocation();
   const del = useDeleteOfficeLocation();
+  const { data: settings } = useCompanySettings();
+  const setGeofenceOut = useSetGeofencePunchOut();
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [pendingDelete, setPendingDelete] = useState<OfficeLocation | null>(null);
@@ -130,6 +133,22 @@ export function OfficeLocationsPanel() {
           Add location
         </Button>
       </Stack>
+
+      <Box sx={{ px: 2, pb: 1 }}>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={settings?.geofencePunchOutEnabled ?? false}
+              disabled={!settings || setGeofenceOut.isPending}
+              onChange={(e) => setGeofenceOut.mutate(e.target.checked)}
+            />
+          }
+          label="Also require being inside a location to punch OUT"
+        />
+        <Typography variant="caption" color="text.secondary" display="block">
+          Off by default — punch-in is always checked; leave off so people can clock out from anywhere.
+        </Typography>
+      </Box>
 
       <Table size="small">
         <TableHead>

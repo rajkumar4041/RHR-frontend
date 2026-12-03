@@ -7,6 +7,7 @@ export interface CompanySettings {
   autosendEnabled: boolean;
   autosendDay: number | null;
   referralNotificationsEnabled: boolean;
+  geofencePunchOutEnabled: boolean;
 }
 
 const settingsKey = ['company', 'settings'] as const;
@@ -34,6 +35,20 @@ export function useSetReferralNotifications() {
     mutationFn: async (enabled: boolean) =>
       unwrap(
         await http.patch<ApiResponse<CompanySettings>>('/company/settings/referral-notifications', {
+          enabled,
+        }),
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: settingsKey }),
+  });
+}
+
+/** Toggle whether punch-out must be inside an office location. COMPANY_ADMIN / HR_MANAGER. */
+export function useSetGeofencePunchOut() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (enabled: boolean) =>
+      unwrap(
+        await http.patch<ApiResponse<CompanySettings>>('/company/settings/geofence-punch-out', {
           enabled,
         }),
       ),
